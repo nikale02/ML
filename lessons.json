@@ -1,0 +1,466 @@
+[
+  {
+    "title": "Introduction to Machine Learning",
+    "date": "13 Oct 2026",
+    "source": "Lecture 1 · Introduction",
+    "why": "Statistical Machine Learning studia principi, metodi e algoritmi per apprendere e fare predizioni sulla base di evidenze passate. Invece di codificare a mano ogni regola, si specifica una famiglia di modelli e si usa un insieme di esempi per stimarne i parametri.",
+    "concepts": [
+      [
+        "AI, ML e Deep Learning",
+        "Artificial Intelligence è il campo più ampio. Machine Learning è l'area in cui i sistemi apprendono dai dati. Deep Learning usa reti neurali profonde come famiglia di modelli. Non sono sinonimi: DL è una parte di ML, che è una parte di AI."
+      ],
+      [
+        "Supervised learning",
+        "Nel supervised learning ogni esempio è una coppia (xₙ,tₙ): xₙ contiene le feature e tₙ è il target/label. Il modello f(x;θ) viene adattato per produrre output vicini ai target."
+      ],
+      [
+        "Classification vs regression",
+        "Classification predice una categoria (per esempio classe 0/1); regression predice una quantità continua (per esempio temperatura). Il tipo di target influenza modello, loss e metriche."
+      ],
+      [
+        "Training, validation e test",
+        "Training serve a stimare θ; validation serve a scegliere iperparametri e confrontare modelli; test fornisce una stima finale su dati non usati durante le scelte. Riutilizzare il test per scegliere il modello causa data leakage."
+      ],
+      [
+        "Generalization e overfitting",
+        "L'obiettivo non è memorizzare il training set ma generalizzare a nuovi esempi. Overfitting: errore training basso ma errore su dati nuovi alto. Underfitting: modello troppo semplice e prestazioni scarse già sul training."
+      ]
+    ],
+    "math": "D = {(xₙ,tₙ)}ₙ₌₁ᴺ     f(x; θ)     θ* = argminθ Σₙ L(f(xₙ;θ), tₙ)",
+    "worked": "Un filtro spam riceve un'email x (parole, mittente, caratteristiche) e predice una classe t∈{spam, non-spam}. Il training set contiene email già etichettate. Dopo l'addestramento, valutiamo su email mai viste: è questo il test di generalizzazione.",
+    "pitfalls": [
+      "Confondere parametri (appresi dal training) e iperparametri (scelti, ad esempio, su validation).",
+      "Valutare sul training e chiamarlo performance su dati nuovi.",
+      "Pensare che un modello più complesso sia sempre migliore."
+    ],
+    "check": "Perché teniamo separato il test set?",
+    "answer": "Per stimare la generalizzazione su dati non usati né per apprendere i parametri né per scegliere il modello."
+  },
+  {
+    "title": "Bayes Decision Theory",
+    "date": "19 Oct 2026",
+    "source": "Lecture 2 · Bayes Decision Theory",
+    "why": "La teoria decisionale bayesiana formalizza come scegliere una classe quando gli input sono incerti. Combina probabilità a priori, likelihood e costi degli errori. La scelta ottimale dipende dalla loss: minimizzare il numero di errori non coincide sempre con minimizzare il costo atteso.",
+    "concepts": [
+      [
+        "Probability e density",
+        "Una probabilità è assegnata a un evento. Una densità p(x) descrive variabili continue: la probabilità di un intervallo è l'integrale della densità su quell'intervallo, non il valore puntuale p(x). Una densità integra a 1."
+      ],
+      [
+        "Joint, marginal e conditional",
+        "p(x,C) descrive congiuntamente dato e classe; p(x)=Σₖp(x,Cₖ) è marginale; p(x|Cₖ) è la distribuzione dei dati condizionata alla classe."
+      ],
+      [
+        "Bayes' theorem",
+        "p(Cₖ|x)=p(x|Cₖ)p(Cₖ)/p(x). Prior p(Cₖ) è la probabilità prima di osservare x; likelihood p(x|Cₖ) misura quanto x è compatibile con la classe; posterior p(Cₖ|x) aggiorna la credenza dopo x."
+      ],
+      [
+        "Misclassification rate",
+        "Con loss 0–1 (costo 0 se corretto, 1 se errato), la decisione ottimale è scegliere la classe con posterior più alto: argmaxₖ p(Cₖ|x)."
+      ],
+      [
+        "Expected loss e risk",
+        "Con una matrice di costi L(αᵢ,Cⱼ), il rischio condizionato di un'azione αᵢ è R(αᵢ|x)=Σⱼ L(αᵢ,Cⱼ)p(Cⱼ|x). Si sceglie l'azione con rischio minore."
+      ],
+      [
+        "Discriminant functions",
+        "Una discriminant function gᵢ(x) assegna un punteggio a ciascuna classe. La decisione è argmaxᵢ gᵢ(x); per esempio, nel caso 0–1 si possono usare i posterior."
+      ]
+    ],
+    "math": "Posterior:  p(Cₖ|x) = p(x|Cₖ)p(Cₖ) / p(x)\nRisk:  R(αᵢ|x) = Σⱼ L(αᵢ,Cⱼ) p(Cⱼ|x)\nDecisione:  α*(x) = argminᵢ R(αᵢ|x)",
+    "worked": "Due classi: C₁=malattia, C₂=sano. Prior p(C₁)=0.01; test positivo ha p(+|C₁)=0.9 e p(+|C₂)=0.05. Allora p(C₁|+) = 0.9·0.01/[0.9·0.01+0.05·0.99] ≈ 0.154. Anche con test positivo, il posterior è circa 15.4% perché la prior è bassa. Numeri illustrativi per spiegare Bayes, non dati del corso.",
+    "pitfalls": [
+      "Confondere p(x|C) con p(C|x): non sono la stessa quantità.",
+      "Per variabili continue, p(x) non è direttamente una probabilità puntuale.",
+      "Usare argmax posterior anche quando i costi degli errori sono diversi."
+    ],
+    "check": "Con costi 0–1, quale classe si sceglie? E con costi asimmetrici?",
+    "answer": "Con costi 0–1 si sceglie il posterior più alto. Con costi asimmetrici si minimizza il rischio condizionato."
+  },
+  {
+    "title": "Probability Density Estimation I",
+    "date": "20 Oct 2026",
+    "source": "Lecture 3 · Probability Density Estimation",
+    "why": "La density estimation cerca di stimare p(x), la distribuzione che ha generato i dati. È un approccio generativo: una volta stimata la distribuzione di ciascuna classe, possiamo applicare Bayes per classificare.",
+    "concepts": [
+      [
+        "Parametric estimation",
+        "Si assume una famiglia p(x|θ), ad esempio Gaussiana, e si stimano pochi parametri θ. Il vantaggio è compattezza e interpretabilità; il rischio è che la famiglia scelta non rappresenti i dati."
+      ],
+      [
+        "Gaussian distribution",
+        "In 1D, N(x|μ,σ²) = 1/√(2πσ²) exp[−(x−μ)²/(2σ²)]. μ controlla il centro; σ² controlla la dispersione."
+      ],
+      [
+        "Multivariate Gaussian",
+        "Per x∈Rᵈ, la Gaussiana usa media μ e covarianza Σ: la covarianza descrive varianze e correlazioni tra dimensioni. Σ deve essere simmetrica e positiva definita per una densità non degenere."
+      ],
+      [
+        "Maximum Likelihood Estimation",
+        "MLE sceglie θ che massimizza la likelihood dei dati: θ_ML=argmaxθ Πₙp(xₙ|θ), equivalente a massimizzare la log-likelihood Σₙlog p(xₙ|θ)."
+      ],
+      [
+        "Bias/variance of density estimates",
+        "Un modello rigido può non adattarsi alla forma vera; uno troppo flessibile può inseguire fluttuazioni campionarie. La scelta della complessità influenza la qualità della stima."
+      ]
+    ],
+    "math": "1D Gaussian:  N(x|μ,σ²) = (2πσ²)⁻¹ᐟ² exp(−(x−μ)²/(2σ²))\nMLE:  θ_ML = argmaxθ Σₙ log p(xₙ|θ)",
+    "worked": "Per dati 1, 2, 3, 4, 5, la media campionaria è μ̂=3. La varianza MLE (divisore N) è [(−2)²+(−1)²+0²+1²+2²]/5=2. Questa coppia parametrizza una Gaussiana che riassume centro e dispersione dei dati.",
+    "pitfalls": [
+      "Confondere likelihood (funzione dei parametri dati i dati) e probabilità dei dati (funzione dei dati dato il modello).",
+      "Dimenticare il log: trasforma prodotti in somme e migliora la stabilità numerica.",
+      "Confondere covarianza con correlazione: la covarianza dipende dalle unità."
+    ],
+    "check": "Perché massimizzare la log-likelihood è equivalente a massimizzare la likelihood?",
+    "answer": "Il logaritmo è strettamente crescente: preserva l'argomento che massimizza la funzione, trasformando il prodotto delle densità in una somma."
+  },
+  {
+    "title": "Probability Density Estimation II",
+    "date": "26 Oct 2026",
+    "source": "Lecture 4 · Probability Density Estimation II",
+    "why": "I metodi non parametrici stimano la densità senza fissare in anticipo una forma funzionale rigida. La complessità dipende dai dati e da parametri di smoothing o dimensione della regione locale.",
+    "concepts": [
+      [
+        "Histogram density estimate",
+        "Si divide lo spazio in bin e si normalizza il conteggio per area/volume e numero di campioni. Bin piccoli catturano dettagli ma sono rumorosi; bin grandi producono stime più lisce ma possono perdere struttura."
+      ],
+      [
+        "Kernel Density Estimation",
+        "KDE somma kernel centrati su ciascun campione: p̂_h(x)=1/(Nhᵈ)ΣₙK((x−xₙ)/h). Il bandwidth h controlla lo smoothing: piccolo → alta variabilità; grande → eccessivo smoothing."
+      ],
+      [
+        "k-Nearest Neighbors density",
+        "Si considera il volume V(x) necessario a includere k vicini di x. La densità locale è proporzionale a k/(N V(x)); in regioni dense serve un volume piccolo, in regioni sparse uno grande."
+      ],
+      [
+        "Parametric vs non-parametric",
+        "Parametrico: forma scelta, numero finito di parametri; non parametrico: forma più flessibile, complessità effettiva legata al campione. Non significa 'senza parametri': KDE ha bandwidth e k-NN ha k."
+      ]
+    ],
+    "math": "KDE:  p̂_h(x) = (1/Nhᵈ) Σₙ K((x−xₙ)/h)\nk-NN density (idea):  p̂(x) ≈ k / (N · V(x))",
+    "worked": "Immagina osservazioni concentrate vicino a x=0 e poche vicino a x=5. Un KDE con bandwidth piccolo mostra un picco netto attorno a 0; aumentando h, i picchi si allargano e possono fondersi. Il grafico nel laboratorio ti permette di vedere l'effetto.",
+    "pitfalls": [
+      "Pensare che bandwidth sia una proprietà dei dati: è una scelta di smoothing.",
+      "Scegliere h troppo piccolo e interpretare ogni irregolarità come struttura reale.",
+      "Ignorare la dimensionalità: i volumi crescono rapidamente e la stima diventa difficile in alta dimensione."
+    ],
+    "check": "Che cosa succede alla KDE se il bandwidth h aumenta molto?",
+    "answer": "La stima diventa più liscia e larga; può perdere dettagli e fondere strutture distinte (over-smoothing)."
+  },
+  {
+    "title": "Probability Density Estimation III",
+    "date": "27 Oct 2026",
+    "source": "Lecture 5 · Probability Density Estimation III",
+    "why": "Le Gaussian Mixture Models rappresentano distribuzioni multimodali come combinazioni pesate di Gaussiane. K-Means ed Expectation-Maximization affrontano il problema di assegnare punti a componenti/cluster e stimare i parametri.",
+    "concepts": [
+      [
+        "Mixture of Gaussians",
+        "p(x)=ΣₖπₖN(x|μₖ,Σₖ), con πₖ≥0 e Σₖπₖ=1. Ogni componente rappresenta una modalità; i pesi sono probabilità di appartenenza a priori."
+      ],
+      [
+        "Latent variables and responsibilities",
+        "La componente che ha generato x non è osservata. La responsibility rₙₖ=p(zₙ=k|xₙ) è l'assegnazione soft del campione n alla componente k."
+      ],
+      [
+        "K-Means",
+        "K-Means alterna assegnazione hard al centroide più vicino e aggiornamento dei centroidi come media dei punti assegnati. Minimizza la somma delle distanze quadratiche intra-cluster; dipende dall'inizializzazione."
+      ],
+      [
+        "Expectation-Maximization",
+        "E-step: calcola le responsibilities con i parametri correnti. M-step: aggiorna pesi, medie e covarianze usando le responsibilities. Le iterazioni aumentano (o mantengono) la log-likelihood, ma possono convergere a un massimo locale."
+      ],
+      [
+        "K-Means vs GMM/EM",
+        "K-Means assegna ogni punto a un solo cluster e tipicamente usa distanza euclidea; GMM con EM usa appartenenze soft e modella forma/dispersione tramite covarianze. K-Means può essere visto come caso limite semplificato."
+      ]
+    ],
+    "math": "GMM:  p(x) = Σₖ₌₁ᴷ πₖ 𝒩(x|μₖ,Σₖ)\nResponsibility:  rₙₖ = πₖ𝒩(xₙ|μₖ,Σₖ) / Σⱼπⱼ𝒩(xₙ|μⱼ,Σⱼ)\nM-step:  Nₖ=Σₙrₙₖ,  μₖ=Σₙrₙₖxₙ/Nₖ",
+    "worked": "Con due componenti Gaussiane, un punto vicino alla media della prima può avere responsibility 0.9 per la prima e 0.1 per la seconda. Nell'E-step calcoliamo queste probabilità; nel M-step usiamo i pesi soft per aggiornare medie e covarianze.",
+    "pitfalls": [
+      "Le responsibilities non sono etichette certe: sommano a 1 per ogni punto.",
+      "EM può convergere a un massimo locale: inizializzazione e più run possono contare.",
+      "K-Means non restituisce densità probabilistiche come una GMM."
+    ],
+    "check": "Qual è la differenza tra E-step e M-step?",
+    "answer": "E-step stima le variabili latenti/responsibilities dati i parametri; M-step aggiorna i parametri massimizzando la likelihood attesa."
+  },
+  {
+    "title": "Linear Discriminants",
+    "date": "02 Nov 2026",
+    "source": "Lecture 6 · Linear Discriminants",
+    "why": "Un classificatore discriminativo impara direttamente una funzione di decisione. Una frontiera lineare divide lo spazio delle feature con un iperpiano. La lezione introduce discriminant functions, estensione multi-classe, least-squares classification e generalized linear models.",
+    "concepts": [
+      [
+        "Discriminant function",
+        "Per due classi si può usare y(x)=wᵀx+w₀. Il segno assegna la classe; il valore 0 definisce la frontiera. w è normale all'iperpiano e w₀ controlla l'offset."
+      ],
+      [
+        "Decision boundary",
+        "In d dimensioni, wᵀx+w₀=0 è un iperpiano (in 2D una retta, in 3D un piano). La distanza firmata dalla frontiera è (wᵀx+w₀)/||w||."
+      ],
+      [
+        "Multiple classes",
+        "Si definisce una funzione gₖ(x) per ogni classe e si sceglie la classe con punteggio maggiore. Le regioni decisionali sono determinate dai confronti gᵢ(x)=gⱼ(x)."
+      ],
+      [
+        "Least-squares classification",
+        "Si codificano le classi con target e si stima un modello lineare minimizzando l'errore quadratico. È semplice, ma la loss quadratica non coincide direttamente con l'errore di classificazione e può essere sensibile agli outlier."
+      ],
+      [
+        "Generalized linear models",
+        "Si applica una funzione di attivazione a una combinazione lineare: y(x)=h(wᵀx+w₀). La scelta di h determina il tipo di output; la sigmoid produce valori tra 0 e 1."
+      ]
+    ],
+    "math": "Binary linear discriminant:  y(x)=wᵀx+w₀\nDecision:  class 1 if y(x)>0, class 2 otherwise\nBoundary:  wᵀx+w₀=0\nDistance:  d(x, boundary)=(wᵀx+w₀)/||w||",
+    "worked": "Sia w=(2,1), w₀=−3. La frontiera è 2x₁+x₂−3=0. Il punto (1,2) dà y=1, quindi è dal lato positivo; (0,1) dà y=−2, quindi è dal lato negativo.",
+    "pitfalls": [
+      "Il valore del discriminant non è automaticamente una probabilità.",
+      "La frontiera y=0 non cambia se moltiplichiamo w e w₀ per una costante positiva.",
+      "Least-squares può essere influenzato da punti lontani e non ottimizza direttamente l'accuracy."
+    ],
+    "check": "Che cosa rappresenta geometricamente il vettore w?",
+    "answer": "È un vettore normale all'iperpiano decisionale; determina l'orientamento della frontiera."
+  },
+  {
+    "title": "Linear Regression",
+    "date": "10 Nov 2026",
+    "source": "Lecture 7 · Linear Regression",
+    "why": "La regressione lineare predice un target continuo. La lezione del corso passa dalla classificazione basata su least squares alla regressione, mostra il fitting polinomiale, l'overfitting e l'analisi della funzione di errore.",
+    "concepts": [
+      [
+        "Model",
+        "Per input x, il modello lineare è y(x)=wᵀφ(x), dove φ(x) può essere il vettore originale o una trasformazione/basis functions. È lineare nei parametri w, anche se φ(x) può contenere potenze di x."
+      ],
+      [
+        "Least-squares objective",
+        "Si sceglie w minimizzando E(w)=Σₙ(tₙ−y(xₙ))². La soluzione misura quanto le predizioni si discostano dai target nel training set."
+      ],
+      [
+        "Polynomial fitting",
+        "Con φ(x)=[1,x,x²,…,xᴹ], il modello è un polinomio di grado M. Aumentare M aumenta la flessibilità, ma anche il rischio di adattarsi al rumore."
+      ],
+      [
+        "Overfitting",
+        "Un polinomio di grado elevato può passare vicino a tutti i punti di training e oscillare molto tra i punti. Si valuta il comportamento su dati indipendenti, non solo il training error."
+      ],
+      [
+        "Regularization",
+        "Una penalità sui pesi, ad esempio λ||w||², scoraggia coefficienti grandi e riduce la complessità effettiva. λ=0 equivale a nessuna penalità; λ grande può causare underfitting."
+      ],
+      [
+        "Error metrics",
+        "MSE è la media dei residui quadratici; RMSE è la radice quadrata del MSE e torna nelle unità del target. Gli errori quadratici penalizzano molto i residui grandi."
+      ]
+    ],
+    "math": "y(x)=wᵀφ(x)\nE(w)=Σₙ [tₙ−wᵀφ(xₙ)]²\nRidge:  E_reg(w)=E(w)+λ||w||²\nRMSE = √[(1/N)Σₙ(tₙ−ŷₙ)²]",
+    "worked": "Dati (x,t)={(0,1),(1,3),(2,5)}, la retta y=2x+1 predice esattamente 1,3,5: residui 0 e SSE=0. Se un punto ha un errore 3, contribuisce 9 alla SSE: il quadrato amplifica errori grandi.",
+    "pitfalls": [
+      "Confondere linearità in x con linearità nei parametri: polynomial regression è lineare nei coefficienti.",
+      "Valutare la complessità solo con training error.",
+      "Dimenticare che λ va scelto senza usare il test set."
+    ],
+    "check": "Perché un polinomio di grado alto può generalizzare peggio?",
+    "answer": "Ha più flessibilità e può adattarsi al rumore del training set, producendo oscillazioni e varianza elevata su nuovi input."
+  },
+  {
+    "title": "Logistic Regression",
+    "date": "16 Nov 2026",
+    "source": "Lecture 8 · Logistic Regression",
+    "why": "La regressione logistica è un modello discriminativo probabilistico. Trasforma una funzione lineare tramite sigmoid e impara parametri minimizzando cross-entropy. La lezione include probabilistic classification, softmax regression e bias-variance tradeoff.",
+    "concepts": [
+      [
+        "Sigmoid",
+        "σ(a)=1/(1+e⁻ᵃ) trasforma ogni numero reale in (0,1). È monotona; σ(0)=0.5. Il modello stima p(C₁|x)=σ(wᵀx+w₀)."
+      ],
+      [
+        "Log-odds",
+        "Il logit è log[p/(1−p)]=wᵀx+w₀. Una variazione unitaria della feature xⱼ cambia i log-odds di wⱼ, a parità delle altre feature."
+      ],
+      [
+        "Binary cross-entropy",
+        "Per target t∈{0,1}, L=−[t log p+(1−t)log(1−p)]. Penalizza fortemente predizioni sicure ma sbagliate e corrisponde alla negative log-likelihood Bernoulli."
+      ],
+      [
+        "Optimization",
+        "I parametri si stimano in genere con metodi iterativi. Gradient descent aggiorna θ←θ−η∇L. Learning rate troppo piccolo rende l'apprendimento lento; troppo grande può causare oscillazioni o divergenza."
+      ],
+      [
+        "Softmax regression",
+        "Per K classi, softmax p(Cₖ|x)=exp(aₖ)/Σⱼexp(aⱼ), con aₖ=wₖᵀx. Le probabilità sono positive e sommano a 1."
+      ],
+      [
+        "Bias-variance tradeoff",
+        "Il bias misura errore sistematico dovuto a ipotesi troppo restrittive; la variance misura sensibilità del modello al campione di training. Il test error include anche rumore irriducibile."
+      ]
+    ],
+    "math": "σ(a)=1/(1+e⁻ᵃ)\np(y=1|x)=σ(wᵀx+b)\nL_BCE=−Σₙ[tₙlog pₙ+(1−tₙ)log(1−pₙ)]\nθ ← θ − η∇θL",
+    "worked": "Se a=0, p=0.5. Se a=ln(3), σ(a)=3/(1+3)=0.75. Per t=1 la loss è −ln(0.75)≈0.288; se il modello assegna 0.01 alla classe vera, la loss è −ln(0.01)≈4.605.",
+    "pitfalls": [
+      "La sigmoid produce una probabilità per il modello, ma non garantisce calibrazione perfetta.",
+      "Non usare MSE come se fosse la loss standard della logistic regression: la slide introduce cross-entropy.",
+      "Un learning rate alto non significa apprendimento più rapido se impedisce la convergenza."
+    ],
+    "check": "Perché cross-entropy punisce una previsione molto sicura ma sbagliata?",
+    "answer": "Quando p della classe corretta tende a zero, −log(p) cresce molto, quindi la loss diventa grande."
+  },
+  {
+    "title": "Support Vector Machines I",
+    "date": "17 Nov 2026",
+    "source": "Lecture 9 · SVMs I",
+    "why": "Prima delle SVM, la lezione riprende la logistic regression e presenta l'ottimizzazione iterativa: gradient descent, metodi di primo ordine e Newton-Raphson/second-order. La SVM introduce la classificazione a margine massimo.",
+    "concepts": [
+      [
+        "Gradient descent",
+        "Si aggiorna un parametro θ nella direzione opposta al gradiente: θₜ₊₁=θₜ−η∇E(θₜ). Il gradiente indica la direzione di massima crescita locale."
+      ],
+      [
+        "Learning rate",
+        "η piccolo: passi piccoli e convergenza lenta; η grande: si può oltrepassare il minimo e divergere. La scala delle feature e la curvatura della loss influenzano il comportamento."
+      ],
+      [
+        "First-order methods",
+        "Usano il gradiente. Sono relativamente economici per iterazione, ma possono richiedere molte iterazioni e sono sensibili al learning rate."
+      ],
+      [
+        "Second-order / Newton-Raphson",
+        "Usano anche la curvatura (Hessian): θ_new=θ−H⁻¹∇E. Possono convergere rapidamente vicino al minimo, ma calcolare/invertire Hessian è costoso e può essere problematico su larga scala."
+      ],
+      [
+        "Maximum-margin intuition",
+        "Tra iperpiani che separano le classi, SVM cerca quello con margine più ampio. I punti più vicini alla frontiera sono i support vectors e vincolano la soluzione."
+      ]
+    ],
+    "math": "Gradient descent:  θₜ₊₁=θₜ−η∇E(θₜ)\nNewton:  θₜ₊₁=θₜ−H(θₜ)⁻¹∇E(θₜ)\nLinear separator:  f(x)=wᵀx+b",
+    "worked": "Se E(θ)=θ², il gradiente è 2θ. Con θ₀=4 e η=0.1, θ₁=4−0.1·8=3.2. Con passi ripetuti ci si avvicina a 0. Se η fosse eccessivo, il passo potrebbe superare il minimo.",
+    "pitfalls": [
+      "Confondere il gradiente (direzione) con la learning rate (dimensione del passo).",
+      "Pensare che second-order sia sempre migliore: costo computazionale e stabilità contano.",
+      "Confondere margine geometrico e accuracy."
+    ],
+    "check": "Che effetto ha un learning rate eccessivo?",
+    "answer": "Può far oscillare l'ottimizzazione o impedire la convergenza, fino a divergere."
+  },
+  {
+    "title": "Support Vector Machines II",
+    "date": "07 Dec 2026",
+    "source": "Lecture 10 · SVMs II",
+    "why": "La seconda parte sviluppa la formulazione primal e dual, i moltiplicatori di Lagrange, soft margin e slack variables. Questi strumenti rendono possibile trattare dati non perfettamente separabili e introdurre kernel per frontiere non lineari.",
+    "concepts": [
+      [
+        "Hard-margin SVM",
+        "Per dati linearmente separabili, minimizza ½||w||² soggetto a yₙ(wᵀxₙ+b)≥1. Minimizzare ||w|| equivale a massimizzare il margine geometrico 2/||w||."
+      ],
+      [
+        "Constrained optimization",
+        "I moltiplicatori di Lagrange incorporano i vincoli nell'obiettivo. Le condizioni KKT collegano soluzione primal e dual e identificano i punti con αₙ>0 come support vectors."
+      ],
+      [
+        "Dual formulation",
+        "Il dual ottimizza α: max Σₙαₙ−½ΣₙΣₘαₙαₘyₙyₘ⟨xₙ,xₘ⟩, con αₙ≥0 e Σₙαₙyₙ=0. Il training dipende dai prodotti scalari tra esempi."
+      ],
+      [
+        "Soft margin",
+        "Slack ξₙ≥0 consente violazioni del margine. Si minimizza ½||w||²+CΣₙξₙ. C alto penalizza maggiormente le violazioni; C basso accetta più violazioni in cambio di margine/robustezza."
+      ],
+      [
+        "Hinge loss",
+        "L_hinge=max(0,1−y f(x)). Se y f(x)≥1, loss zero; se il punto è nel margine o classificato male, la loss è positiva."
+      ],
+      [
+        "Kernel trick",
+        "Sostituiamo ⟨x,z⟩ con K(x,z)=⟨φ(x),φ(z)⟩ senza costruire φ esplicitamente. Esempi comuni sono polynomial e RBF/Gaussian kernel."
+      ]
+    ],
+    "math": "Hard margin:  min(w,b) ½||w||²   s.t.  yₙ(wᵀxₙ+b)≥1\nSoft margin:  min ½||w||²+CΣₙξₙ   s.t.  yₙf(xₙ)≥1−ξₙ, ξₙ≥0\nDual:  maxα Σₙαₙ−½ΣₙΣₘαₙαₘyₙyₘK(xₙ,xₘ)\nHinge:  L=max(0,1−y f(x))",
+    "worked": "Con y∈{−1,+1}, se y f(x)=1.4 il punto è classificato correttamente e fuori dal margine: hinge=0. Se y f(x)=0.6, hinge=0.4. Se y f(x)=−0.5, hinge=1.5: il punto è classificato male.",
+    "pitfalls": [
+      "C non è il numero di support vectors: controlla il trade-off tra margine e violazioni.",
+      "Un punto fuori dal margine non contribuisce alla hinge loss, ma un support vector può stare sul margine o dentro.",
+      "Il kernel trick cambia la geometria implicita, non significa che si costruiscano sempre feature enormi."
+    ],
+    "check": "Qual è il trade-off controllato da C nella soft-margin SVM?",
+    "answer": "Bilancia la norma/margine del classificatore con la penalità delle slack variables e delle violazioni."
+  },
+  {
+    "title": "Neural Networks I",
+    "date": "08 Dec 2026",
+    "source": "Lecture 11 · Neural Networks I",
+    "why": "La lezione 11 chiude l'analisi delle SVM e apre Neural Network Basics: definisce il contesto del deep learning e ripercorre le origini, il perceptron, le critiche ai modelli iniziali e la ripresa dell'interesse per le reti neurali.",
+    "concepts": [
+      [
+        "AI → ML → Deep Learning",
+        "Deep Learning è presentato come parte di Machine Learning, a sua volta parte dell'area AI. L'idea è apprendere rappresentazioni gerarchiche con reti di più layer."
+      ],
+      [
+        "Perceptron",
+        "Un perceptron calcola una combinazione pesata degli input e applica una funzione di attivazione. È un classificatore lineare: separa le classi con un iperpiano."
+      ],
+      [
+        "Limiti del perceptron singolo",
+        "Un singolo perceptron non può rappresentare tutte le funzioni: ad esempio XOR non è linearmente separabile. La composizione di più layer non lineari amplia la classe di funzioni rappresentabili."
+      ],
+      [
+        "MLP",
+        "Un Multi-Layer Perceptron ha input layer, uno o più hidden layer e output layer. Ogni layer applica una trasformazione affine e un'attivazione non lineare."
+      ],
+      [
+        "Motivazione storica",
+        "Le slide ripercorrono l'inizio delle reti, le critiche ai perceptron e la successiva rinascita dell'interesse. Il punto concettuale è che capacità del modello, dati e risorse computazionali contribuiscono ai progressi."
+      ]
+    ],
+    "math": "Neurone:  a = wᵀx+b,   h=φ(a)\nLayer:  h^(ℓ)=φ(W^(ℓ)h^(ℓ−1)+b^(ℓ))",
+    "worked": "XOR restituisce 1 quando gli input sono diversi e 0 quando sono uguali. Non esiste una singola retta che separi le coppie positive dalle negative. Una rete con hidden layer e non-linearità può costruire una rappresentazione intermedia che rende il problema separabile.",
+    "pitfalls": [
+      "Una rete composta solo da layer lineari equivale a un'unica trasformazione lineare: serve non-linearità.",
+      "Più layer non garantiscono automaticamente buone prestazioni: serve training, dati e controllo dell'overfitting.",
+      "Il perceptron singolo ha una frontiera lineare."
+    ],
+    "check": "Perché una rete neurale ha bisogno di funzioni di attivazione non lineari?",
+    "answer": "Senza non-linearità, la composizione di layer lineari resta lineare e non aumenta la capacità di rappresentare frontiere complesse."
+  },
+  {
+    "title": "Neural Networks II",
+    "date": "14 Dec 2026",
+    "source": "Lecture 12 · Neural Networks II",
+    "why": "La seconda lezione sulle reti neurali tratta perceptrons e MLP, loss functions, backpropagation, stochastic gradient descent, advanced backpropagation e computational graphs. Il training minimizza una funzione obiettivo aggiornando i pesi tramite gradienti.",
+    "concepts": [
+      [
+        "Forward pass",
+        "I dati attraversano i layer: z^(ℓ)=W^(ℓ)h^(ℓ−1)+b^(ℓ), h^(ℓ)=φ(z^(ℓ)). L'output è usato per calcolare la loss rispetto al target."
+      ],
+      [
+        "Loss functions",
+        "La loss misura quanto l'output differisce dal target. Le slide richiamano L2/squared error per regressione/least squares, binary cross-entropy per logistic regression e hinge loss per SVM."
+      ],
+      [
+        "Regularization",
+        "Una penalità aggiunta alla loss limita la complessità o la grandezza dei parametri. L'obiettivo è loss + λ·regularizer; il termine di regolarizzazione non sostituisce la loss."
+      ],
+      [
+        "Backpropagation",
+        "Usa la chain rule per calcolare in modo efficiente ∂L/∂W per tutti i layer, riutilizzando derivate intermedie dal layer di output verso quelli precedenti."
+      ],
+      [
+        "Stochastic Gradient Descent",
+        "Batch gradient descent usa tutto il training set per ogni update; SGD usa un esempio; mini-batch SGD usa un piccolo gruppo. Mini-batch offre compromesso tra stabilità e costo."
+      ],
+      [
+        "Computational graphs",
+        "Rappresentano il calcolo come nodi e operazioni. Forward pass calcola valori; backward pass applica la chain rule lungo il grafo."
+      ],
+      [
+        "Numerical vs analytical differentiation",
+        "La differenza finita approssima la derivata con piccoli perturbamenti ed è utile per controlli, ma è costosa e sensibile alla scelta del passo. Backpropagation calcola gradienti analitici in modo efficiente."
+      ]
+    ],
+    "math": "Forward:  z⁽ˡ⁾=W⁽ˡ⁾h⁽ˡ⁻¹⁾+b⁽ˡ⁾,  h⁽ˡ⁾=φ(z⁽ˡ⁾)\nGradient update:  θ ← θ − η∇θL\nChain rule:  ∂L/∂x = (∂L/∂y)(∂y/∂x)",
+    "worked": "Se y=wx+b e L=½(y−t)², allora ∂L/∂w=(y−t)x e ∂L/∂b=(y−t). Con x=2, w=1, b=0, t=5: y=2, errore y−t=−3; gradienti w=−6 e b=−3. Con η=0.1: w←1.6, b←0.3.",
+    "pitfalls": [
+      "Backpropagation calcola gradienti; non è di per sé l'algoritmo che aggiorna i pesi: l'update lo fa l'ottimizzatore.",
+      "La loss e la regularization term hanno ruoli diversi.",
+      "SGD rumoroso non significa errato: gli update sono stime del gradiente del dataset."
+    ],
+    "check": "Qual è la differenza tra forward pass e backward pass?",
+    "answer": "Forward calcola attivazioni e predizione; backward propaga la derivata della loss all'indietro per ottenere gradienti dei parametri."
+  }
+]
