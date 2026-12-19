@@ -6,41 +6,65 @@
 <script>window.MathJax={tex:{inlineMath:[['\(','\)']],displayMath:[['\[','\]']],packages:{'[+]':['ams']},tags:'ams'},chtml:{scale:1.04}};</script>
 <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 <style>
-:root{--bg:#08111f;--panel:#111e31;--panel2:#0b192a;--line:#2b405e;--txt:#edf4ff;--muted:#a9bad2;--blue:#8db8ff;--cyan:#6de0d0;--gold:#f2cb78;--green:#8ce0ad;--red:#ff9c9c}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.8 system-ui,sans-serif}.wrap{max-width:1120px;margin:auto;padding:24px 20px 90px}.hero,.card{background:var(--panel);border:1px solid var(--line);border-radius:16px}.hero{padding:28px;background:linear-gradient(130deg,#172e4d,#101b2c)}.card{padding:22px;margin:18px 0}.tag{color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}h1{font-size:clamp(30px,5vw,48px);line-height:1.13;margin:8px 0}h2{font-size:27px;color:var(--blue);margin:8px 0 14px}h3{font-size:21px;color:var(--cyan);margin:28px 0 8px}h4{color:var(--gold);margin:8px 0}p{margin:10px 0}.muted,.small{color:var(--muted)}.small{font-size:13px}.formula{background:#07101d;border:1px solid #304663;border-radius:12px;padding:14px 17px;margin:14px 0;overflow-x:auto}.formula mjx-container[display=true]{overflow-x:auto;overflow-y:hidden}.definition,.warning,.intuition{padding:13px 16px;margin:14px 0;border-radius:0 10px 10px 0;background:#10253a;border-left:3px solid var(--cyan)}.warning{border-left-color:var(--gold);background:#292519}.example{border:1px solid #40516b;background:#0d1929;border-radius:12px;padding:16px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.grid .card{margin:0}table{width:100%;border-collapse:collapse;margin:14px 0}td,th{border:1px solid var(--line);padding:9px;text-align:left}th{color:var(--cyan)}button{background:#24466e;color:white;border:1px solid #52749d;border-radius:9px;padding:9px 14px;cursor:pointer;font-weight:650}button:hover{background:#315c8d}input[type=range]{width:100%;accent-color:var(--cyan)}.answer{display:none;padding:13px;margin-top:10px;background:#132a3c;border-radius:9px;border-left:3px solid var(--green)}.answer.show{display:block}.quiz label{display:block;padding:7px}.nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:20px}.toc a{display:block;color:var(--blue);text-decoration:none;padding:5px 0}.toc a:hover{text-decoration:underline}.pill{display:inline-block;padding:3px 9px;border:1px solid var(--line);border-radius:20px;color:var(--muted);font-size:12px;margin:3px}.interactive{background:#0d1a2a;border:1px solid var(--line);border-radius:12px;padding:17px;margin:18px 0}.metric{font-size:24px;color:var(--cyan);font-weight:750}.bar{height:13px;background:#263b56;border-radius:9px;overflow:hidden}.bar>span{display:block;height:100%;background:var(--cyan)}@media(max-width:720px){.grid{grid-template-columns:1fr}.wrap{padding:14px 12px 60px}h2{font-size:23px}}
-</style>
-<style id="clarity-overrides">
-/* Struttura didattica: gerarchia visiva, leggibilità e navigazione */
-.wrap{max-width:1080px;padding-top:30px}
-.hero{padding:clamp(24px,4vw,42px);margin-bottom:20px}
-.hero p{max-width:850px;font-size:17px;line-height:1.75}
-h2{scroll-margin-top:18px;padding-bottom:8px;border-bottom:1px solid var(--line)}
-h3{margin-top:30px}
-.card{padding:clamp(18px,2.5vw,26px);margin:20px 0}
-.card .card{background:var(--panel2)}
-p{max-width:90ch}
-li{padding-left:3px;margin:5px 0}
-table{display:block;max-width:100%;overflow-x:auto;border-radius:10px}
-th,td{min-width:105px}
-.formula{font-size:1.04rem;line-height:1.65}
-.formula mjx-container{max-width:100%;overflow-x:auto;overflow-y:hidden}
-.definition,.warning,.intuition{line-height:1.75}
-.example h4,.interactive h4{margin-top:0}
-.toc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 24px}
+:root{--ink:#202a35;--muted:#586575;--paper:#ffffff;--canvas:#f2f4f7;--line:#d8dee7;--navy:#17365d;--blue:#245b91;--pale:#edf4fb;--gold:#805b16;--green:#24613f;--red:#8a3434}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--canvas);color:var(--ink);font:16px/1.72 Georgia,"Times New Roman",serif}
+.wrap{max-width:980px;margin:0 auto;padding:34px 22px 80px}
+.hero,.card{background:var(--paper);border:1px solid var(--line);border-radius:8px;box-shadow:0 2px 8px rgba(20,35,55,.035)}
+.hero{padding:34px 38px;margin-bottom:22px;border-top:5px solid var(--navy)}
+.card{padding:28px 34px;margin:20px 0}
+.tag{color:var(--blue);font:700 12px/1.4 Arial,sans-serif;letter-spacing:.13em;text-transform:uppercase}
+h1,h2,h3,h4{font-family:Arial,Helvetica,sans-serif;line-height:1.3}
+h1{font-size:clamp(30px,4.5vw,43px);color:var(--navy);margin:10px 0 16px}
+h2{font-size:25px;color:var(--navy);margin:0 0 18px;padding:0 0 10px;border-bottom:1px solid var(--line);scroll-margin-top:16px}
+h3{font-size:19px;color:var(--blue);margin:27px 0 9px}
+h4{font-size:16px;color:var(--navy);margin:8px 0}
+p{margin:11px 0;max-width:86ch}
+.hero p{font-size:17px;max-width:82ch}
+.small{font:13px/1.55 Arial,sans-serif;color:var(--muted)}
+.muted{color:var(--muted)}
+.card .card{background:#fbfcfe;border-color:#e3e8ef;box-shadow:none}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.definition,.warning,.intuition{padding:13px 17px;margin:17px 0;background:var(--pale);border-left:4px solid var(--blue);border-radius:2px;line-height:1.65}
+.warning{background:#fbf6e9;border-left-color:#c49a43}
+.example{padding:17px 20px;margin:17px 0;background:#fbfcfe;border:1px solid var(--line);border-radius:5px}
+.formula{margin:18px auto;padding:15px 18px;max-width:100%;overflow-x:auto;overflow-y:hidden;text-align:center;background:#f8fafc;border:1px solid #dce4ed;border-left:4px solid #6b91b8;border-radius:4px;color:#101820;font-size:1.12rem;line-height:1.55}
+.formula mjx-container[jax="SVG"]{max-width:100%;overflow-x:auto;overflow-y:hidden}
+mjx-container[jax="SVG"]{color:#111820}
+p mjx-container[jax="SVG"]{font-size:1em!important}
+table{width:100%;border-collapse:collapse;margin:16px 0;font:14px/1.55 Arial,sans-serif;background:#fff}
+td,th{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+th{background:#edf3f9;color:var(--navy);font-weight:700}
+button{background:var(--navy);color:white;border:1px solid var(--navy);border-radius:4px;padding:9px 14px;cursor:pointer;font:600 14px Arial,sans-serif}
+button:hover{background:#28527d}
+input[type=range]{width:100%;accent-color:var(--blue)}
+.answer{display:none;padding:14px 16px;margin-top:12px;background:#eef7f0;border-left:4px solid #4d8a61;border-radius:3px}
+.answer.show{display:block}
+.quiz label{display:block;padding:7px 10px;font-family:Arial,sans-serif}
+.nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:22px;padding-top:16px;border-top:1px solid var(--line);font:14px Arial,sans-serif}
+a{color:#1e5d94}
+.toc a{display:block;color:#1e5d94;text-decoration:none;padding:7px 10px;border-bottom:1px solid #edf0f4;font:14px/1.45 Arial,sans-serif}
+.toc a:hover{text-decoration:underline;background:#f7f9fc}
+.toc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}
 .toc h2{grid-column:1/-1}
-.toc a{padding:8px 10px;border-radius:8px}
-.toc a:hover{background:#1a2c43;text-decoration:none}
+.pill{display:inline-block;padding:4px 9px;border:1px solid #d6e0ea;border-radius:3px;color:#45596e;font:12px Arial,sans-serif;margin:3px}
+.interactive{background:#f7f9fc;border:1px solid var(--line);border-radius:5px;padding:18px;margin:20px 0;font-family:Arial,sans-serif}
+.metric{font:700 24px Arial,sans-serif;color:var(--navy)}
+.bar{height:12px;background:#e1e7ee;border-radius:2px;overflow:hidden}
+.bar>span{display:block;height:100%;background:#477cae}
 .learning-map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.learning-map>div{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px}
-.learning-map b{display:block;color:var(--cyan);margin-bottom:4px}
-.objectives{border-left:3px solid var(--blue);background:#102238;padding:16px 18px;border-radius:0 12px 12px 0;margin:18px 0}
+.learning-map>div{background:#f7f9fc;border:1px solid var(--line);border-radius:5px;padding:14px;font:14px/1.55 Arial,sans-serif}
+.learning-map b{display:block;color:var(--navy);margin-bottom:5px}
+.objectives{border-left:4px solid var(--blue);background:#f2f6fb;padding:16px 18px;border-radius:2px;margin:18px 0}
 .objectives ul{margin:8px 0 0;padding-left:22px}
-.section-lead{font-size:17px;color:#d9e7fa}
-@media(max-width:720px){.toc{grid-template-columns:1fr}.learning-map{grid-template-columns:1fr}.hero p{font-size:16px}}
+.section-lead{font-size:17px;color:#35475a}
+li{margin:5px 0;padding-left:2px}
+@media(max-width:720px){.wrap{padding:16px 12px 55px}.hero,.card{padding:21px 18px}.grid,.toc,.learning-map{grid-template-columns:1fr}.toc h2{grid-column:auto}h2{font-size:22px}.formula{font-size:1rem;padding:12px 9px}table{font-size:13px}}
 </style>
 </head>
 <body><div class="wrap">
-<header class="hero"><div class="tag">ML Academy · Lecture 02</div><h1>Bayes Decision Theory</h1><p>Dal teorema di Bayes alla decisione ottima: \(p(C_k)\) (prior), \(p(\mathbf{x}\mid C_k)\) (likelihood), \(p(C_k\mid\mathbf{x})\) (posterior), \(L(\alpha_i,C_j)\) (loss), rischio condizionato e soglie decisionali. La domanda centrale non è soltanto «quale classe è più probabile?», ma «quale decisione minimizza il costo atteso dell'errore?».</p><div><span class="pill">Teoria</span><span class="pill">Derivazioni</span><span class="pill">Esempi numerici</span><span class="pill">Esperimenti interattivi</span><span class="pill">Quiz</span></div></header>
+<header class="hero"><div class="tag">ML Academy · Lecture 02</div><h1>Bayes Decision Theory</h1><p>Dal teorema di Bayes alla decisione ottima: \(p(C_k)\) (prior), \(p(\mathbf{x}\mid C_k)\) (likelihood), \(p(C_k\mid\mathbf{x})\) (posterior), \(L(\alpha_i,C_j)\) (loss), rischio condizionato e soglie decisionali. La domanda centrale non è soltanto «quale classe è più probabile?», ma «quale decisione minimizza il costo atteso dell'errore?».</p><div><span class="pill">Teoria</span><span class="pill">Derivazioni</span><span class="pill">Esempi numerici</span><span class="pill">Esperimenti interattivi</span><span class="pill">Quiz</span></div><p class="small">Le formule sono visualizzate come notazione matematica impaginata, con frazioni, indici, esponenti e simboli leggibili: non devi leggere né interpretare il codice LaTeX.</p></header>
 
 <section class="card" id="obiettivi">
 <h2>Prima di iniziare: obiettivi e percorso</h2>
