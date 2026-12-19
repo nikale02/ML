@@ -72,48 +72,51 @@ mjx-container{color:var(--txt)}
 <div class="warning"><b>Da ricordare:</b> l'istogramma è facile da interpretare, ma la sua forma dipende sia dalla larghezza sia dalla posizione dei bin. Non confondere i rettangoli dell'istogramma con una vera distribuzione continua liscia.</div>
 </section>
 
-<section class="card" id="sec4"><div class="tag">4 · Kernel Density Estimation</div><h2>KDE: una piccola curva attorno a ogni dato</h2>
-<p>La Kernel Density Estimation evita di assegnare ogni osservazione a un unico bin. Invece, colloca attorno a ogni punto una piccola funzione liscia, chiamata <b>kernel</b>. La densità finale è la somma dei contributi di tutti i punti.</p>
-<p>In una dimensione, la formula generale è:</p>
-<div class="formula">\[\boxed{\hat p_h(x)=\frac{1}{N h}\sum_{n=1}^{N}K\left(\frac{x-x_n}{h}\right)}\]</div>
-<p>In \(d\) dimensioni:</p>
-<div class="formula">\[\boxed{\hat p_h(\mathbf{x})=\frac{1}{N h^d}\sum_{n=1}^{N}K\left(\frac{\mathbf{x}-\mathbf{x}_n}{h}\right)}\]</div>
+<section class="card" id="sec4"><div class="tag">4 · Kernel Density Estimation</div><h2>KDE: una finestra attorno a ogni dato</h2>
+<p>La KDE evita di assegnare ogni osservazione a un unico bin. Colloca invece una funzione kernel attorno a ogni dato e somma i contributi. Nelle slide del corso la notazione è costruita a partire dal kernel già completo del suo parametro di scala.</p>
+<p>La formula generale usata nelle slide è:</p>
+<div class="formula">\[K(\mathbf{x})=\sum_{n=1}^{N}k(\mathbf{x}-\mathbf{x}_n),\qquad V=\int k(\mathbf{u})\,d\mathbf{u}\]</div>
+<div class="formula">\[\boxed{p(\mathbf{x})\approx\frac{K(\mathbf{x})}{NV}=\frac{1}{NV}\sum_{n=1}^{N}k(\mathbf{x}-\mathbf{x}_n)}\]</div>
+<p>Qui \(K(\mathbf{x})\) è la somma dei contributi dei dati nel punto \(\mathbf{x}\), mentre \(V\) è l'integrale del singolo kernel. La formula del corso conserva esplicitamente \(V\): per il kernel gaussiano normalizzato delle slide \(V=1\); per la Parzen window a ipercubo \(V=h^D\).</p>
 <table><tr><th>Simbolo</th><th>Significato</th></tr>
 <tr><td>\(N\)</td><td>Numero totale di osservazioni.</td></tr>
-<tr><td>\(\mathbf{x}\)</td><td>Punto in cui vogliamo stimare la densità.</td></tr>
-<tr><td>\(\mathbf{x}_n\)</td><td>n-esima osservazione del dataset.</td></tr>
-<tr><td>\(K(\cdot)\)</td><td>Kernel: funzione che assegna un contributo in base alla distanza dal dato.</td></tr>
-<tr><td>\(h\)</td><td>Bandwidth: controlla la larghezza del kernel.</td></tr>
-<tr><td>\(d\)</td><td>Numero di dimensioni delle osservazioni.</td></tr></table>
-<p>Ogni osservazione contribuisce maggiormente nelle sue vicinanze. Lontano dai dati, il contributo diminuisce. Sommando tutti i contributi otteniamo una curva che segue la struttura del campione.</p>
+<tr><td>\(\mathbf{x}\)</td><td>Punto in cui stimiamo la densità.</td></tr>
+<tr><td>\(\mathbf{x}_n\)</td><td>n-esima osservazione.</td></tr>
+<tr><td>\(k(\cdot)\)</td><td>Kernel, cioè la finestra/peso centrato su ciascun dato.</td></tr>
+<tr><td>\(K(\mathbf{x})\)</td><td>Somma dei contributi dei singoli kernel nel punto \(\mathbf{x}\).</td></tr>
+<tr><td>\(V\)</td><td>Integrale del kernel; serve a normalizzare la stima.</td></tr>
+<tr><td>\(h\)</td><td>Dimensione/larghezza della finestra kernel.</td></tr>
+<tr><td>\(D\)</td><td>Dimensione dello spazio dei dati.</td></tr></table>
+<p>La lettura geometrica è duplice: possiamo centrare una finestra in \(\mathbf{x}\) e contare i dati che contiene, oppure collocare una finestra su ogni dato e sommare quanto ciascuno contribuisce a \(\mathbf{x}\).</p>
 <div class="interactive"><h4>Esperimento KDE: cambia il bandwidth</h4><p>Il dataset illustrativo contiene due gruppi di punti. Modifica \(h\) e osserva se i due picchi rimangono separati oppure si fondono.</p>
 <div class="range-row"><label for="bandwidth">Bandwidth \(h\)</label><span class="value" id="bandVal">0.35</span></div><input id="bandwidth" type="range" min="10" max="120" value="35">
 <canvas id="kdeChart" width="900" height="330"></canvas>
 <p id="bandExplain" class="small">Bandwidth intermedio: si distinguono le strutture principali senza eccessivo rumore.</p></div>
 </section>
 
-<section class="card" id="sec5"><div class="tag">5 · La funzione kernel</div><h2>Che cosa fa esattamente un kernel?</h2>
-<p>Il kernel è una funzione non negativa e normalizzata. Riceve una distanza riscalata e restituisce il peso del contributo di un'osservazione. I punti vicini ricevono un peso maggiore; quelli lontani ricevono un peso minore o nullo.</p>
-<p>Due esempi comuni in una dimensione sono il kernel gaussiano e quello uniforme.</p>
-<h3>Kernel gaussiano — notazione delle slide</h3>
-<p>Nelle slide il bandwidth è già incluso nella definizione del kernel. Perciò la funzione gaussiana è scritta direttamente come:</p>
-<div class="formula">\\[\\boxed{k(\\mathbf{u})=\\frac{1}{(2\\pi h^2)^{1/2}}\\exp\\left(-\\frac{\\|\\mathbf{u}\\|^2}{2h^2}\\right)}\\]</div>
-<p>Qui <b>h compare dentro il kernel</b>: controlla la larghezza della campana e compare anche nel fattore di normalizzazione. Non è un fattore aggiunto dopo.</p>
-<p>Le slide definiscono poi la somma dei contributi e la normalizzazione:</p>
-<div class="formula">\\[K=\\sum_{n=1}^{N}k(\\mathbf{x}-\\mathbf{x}_n)\\qquad V=\\int k(\\mathbf{u})\\,d\\mathbf{u}=1\\]</div>
-<p>La stima della densità diventa quindi:</p>
-<div class="formula">\\[\\boxed{p(\\mathbf{x})\\approx\\frac{K}{NV}=\\frac{1}{N}\\sum_{n=1}^{N}\\frac{1}{(2\\pi h^2)^{1/2}}\\exp\\left(-\\frac{\\|\\mathbf{x}-\\mathbf{x}_n\\|^2}{2h^2}\\right)}\\]</div>
-<p>Questa è la forma mostrata nelle tue slide: <b>non c'è un ulteriore h fuori dalla sommatoria</b>, perché la normalizzazione dipendente da h è già dentro k.</p>
-<div class="definition"><b>Collegamento con l'altra notazione:</b> si può anche definire prima il kernel gaussiano standard, con varianza unitaria, e poi applicare il riscalamento. In quel caso si scrive \\(\\frac{1}{Nh}K(\\frac{x-x_n}{h})\\) in una dimensione. Le due scritture sono equivalenti se si mantiene coerente la definizione del kernel. Per seguire le slide, in questo capitolo useremo la notazione \\(k\\) con \\(h\\) già incorporato.</div>
-<p>È una campana: ogni osservazione influenza anche punti lontani, ma con un contributo che diminuisce rapidamente.</p>
-<h3>Kernel uniforme</h3>
+<section class="card" id="sec5"><div class="tag">5 · Le funzioni kernel delle slide</div><h2>Parzen window e kernel gaussiano</h2>
+<p>Le slide presentano due profili: la finestra a ipercubo (Parzen window) e il kernel gaussiano. La dimensione \(h\) è già incorporata nella definizione di \(k\); per questo la formula finale si scrive come \(K/(NV)\), senza aggiungere automaticamente un altro \(h^{-D}\) davanti.</p>
+<h3>Parzen window: ipercubo in \(D\) dimensioni</h3>
+<p>Il kernel vale 1 se tutte le coordinate della distanza sono entro metà della larghezza \(h\), e 0 altrimenti:</p>
+<div class="formula">\[k(\mathbf{u})=\begin{cases}1,& |u_i|\leq h/2,\quad i=1,\ldots,D\\0,&\text{altrimenti}\end{cases}\]</div>
+<p>Il volume dell'ipercubo è il prodotto delle \(D\) lunghezze laterali:</p>
+<div class="formula">\[\boxed{V=\int k(\mathbf{u})\,d\mathbf{u}=h^D}\]</div>
+<p>Quindi la stima diventa:</p>
+<div class="formula">\[\boxed{p(\mathbf{x})\approx\frac{K(\mathbf{x})}{Nh^D}=\frac{1}{Nh^D}\sum_{n=1}^{N}k(\mathbf{x}-\mathbf{x}_n)}\]</div>
+<p>In questo caso il fattore \(h^D\) compare perché è il volume della finestra, non perché sia stato aggiunto a un kernel già normalizzato.</p>
+<h3>Kernel gaussiano — formula delle slide (una dimensione)</h3>
+<div class="formula">\[\boxed{k(u)=\frac{1}{\sqrt{2\pi h^2}}\exp\left(-\frac{u^2}{2h^2}\right)}\]</div>
+<p>Questa è una gaussiana con media zero e varianza \(h^2\). Il parametro \(h\) compare sia nella larghezza della campana sia nel fattore di normalizzazione. Perciò:</p>
+<div class="formula">\[K(x)=\sum_{n=1}^{N}k(x-x_n),\qquad V=\int_{-\infty}^{+\infty}k(u)\,du=1\]</div>
+<div class="formula">\[\boxed{p(x)\approx\frac{K(x)}{N}=\frac{1}{N}\sum_{n=1}^{N}\frac{1}{\sqrt{2\pi h^2}}\exp\left(-\frac{(x-x_n)^2}{2h^2}\right)}\]</div>
+<p><b>Attenzione alla dimensione:</b> questa è la formula unidimensionale mostrata nella slide 26 del PDF. Se si estende a \(D\) dimensioni con una gaussiana isotropa, la normalizzazione diventa \((2\pi h^2)^{-D/2}\), non \((2\pi h^2)^{-1/2}\), e l'esponente usa la norma quadratica.</p>
+<div class="formula">\[k_D(\mathbf{u})=\frac{1}{(2\pi h^2)^{D/2}}\exp\left(-\frac{\|\mathbf{u}\|^2}{2h^2}\right),\qquad \int_{\mathbb R^D}k_D(\mathbf{u})\,d\mathbf{u}=1\]</div>
+<div class="definition"><b>Come leggere le due convenzioni:</b> in una formulazione alternativa si parte da un kernel standard \(K\) con integrale 1 e si scrive \(h^{-D}K((\mathbf{x}-\mathbf{x}_n)/h)\). È matematicamente equivalente alla formulazione delle slide solo se si definisce \(k_h(\mathbf{u})=h^{-D}K(\mathbf{u}/h)\). Nel seguito del capitolo, la formula principale resta quella delle slide: \(p\approx K/(NV)\).</div>
+<h3>Altri profili kernel (approfondimento, non formula centrale della slide)</h3>
+<p>Si incontrano anche il kernel uniforme e quello di Epanechnikov. Le seguenti sono forme standard in una dimensione, con supporto \([-1,1]\) e scala unitaria:</p>
 <div class="formula">\[K_U(u)=\frac{1}{2}\,\mathbf{1}_{|u|\leq1}\]</div>
-<p>Il contributo è costante all'interno di una finestra e zero all'esterno. La funzione indicatrice \(\mathbf{1}_{|u|\leq1}\) vale 1 se \(|u|\leq1\), altrimenti 0.</p>
-<h3>Kernel Epanechnikov</h3>
 <div class="formula">\[K_E(u)=\frac{3}{4}(1-u^2)\,\mathbf{1}_{|u|\leq1}\]</div>
-<p>Il peso è massimo al centro e diminuisce fino a zero ai bordi della finestra.</p>
-<p>Perché il kernel deve essere normalizzato? Perché ogni singolo contributo deve avere massa totale pari a 1 prima di essere mediato sugli \(N\) punti. In questo modo anche la KDE complessiva integra a 1.</p>
-<div class="warning"><b>Attenzione al nome:</b> il kernel della KDE è una funzione usata per stimare densità. Il kernel trick delle SVM è un concetto diverso: una funzione che rappresenta prodotti scalari in uno spazio di feature. Il nome è lo stesso, ma il ruolo matematico non è lo stesso.</div>
+<p>Non vanno confuse con la gaussiana parametrizzata da \(h\) della slide. Il kernel della KDE è inoltre un concetto diverso dal kernel trick delle SVM.</p>
 </section>
 
 <section class="card" id="sec6"><div class="tag">6 · Iperparametro cruciale</div><h2>Bandwidth: il compromesso tra dettaglio e regolarità</h2>
@@ -125,18 +128,19 @@ mjx-container{color:var(--txt)}
 <p>La formula è riferita all'errore quadratico medio in un punto. Per valutare una stima sull'intero spazio si può considerare l'integrated mean squared error, che integra questo errore rispetto a \(x\).</p>
 </section>
 
-<section class="card" id="sec7"><div class="tag">7 · Da dove arriva la formula?</div><h2>Perché nella KDE compare \(h^d\)?</h2>
-<p>Il fattore \(h^d\) non è un trucco: serve a mantenere la massa totale della densità uguale a 1 quando allarghiamo o restringiamo il kernel.</p>
-<p>Partiamo dal contributo di una singola osservazione in \(d\) dimensioni:</p>
-<div class="formula">\[K_h(\mathbf{x}-\mathbf{x}_n)=\frac{1}{h^d}K\left(\frac{\mathbf{x}-\mathbf{x}_n}{h}\right)\]</div>
-<div class="step"><b>Passaggio 1 — Calcoliamo l'integrale.</b><p>Vogliamo che il kernel riscalato abbia integrale uguale a 1:</p>
-<div class="formula">\[\int_{\mathbb R^d}\frac{1}{h^d}K\left(\frac{\mathbf{x}-\mathbf{x}_n}{h}\right)d\mathbf{x}\]</div></div>
-<div class="step"><b>Passaggio 2 — Facciamo un cambio di variabile.</b><p>Poniamo \(\mathbf{u}=(\mathbf{x}-\mathbf{x}_n)/h\). Quindi \(\mathbf{x}=\mathbf{x}_n+h\mathbf{u}\). In \(d\) dimensioni, l'elemento di volume cambia secondo \(d\mathbf{x}=h^d d\mathbf{u}\).</p>
-<div class="formula">\[\int_{\mathbb R^d}\frac{1}{h^d}K(\mathbf{u})h^d\,d\mathbf{u}\]</div></div>
-<div class="step"><b>Passaggio 3 — Semplifichiamo.</b><p>I fattori \(h^d\) si cancellano:</p>
-<div class="formula">\[\int_{\mathbb R^d}K(\mathbf{u})\,d\mathbf{u}=1\]</div></div>
-<p>Il kernel resta normalizzato per qualsiasi bandwidth positivo. Facendo la media dei \(N\) kernel, anche la KDE complessiva integra a 1.</p>
-<div class="example"><h4>Intuizione geometrica</h4><p>Se allarghiamo un kernel in una dimensione di un fattore 2, la sua larghezza raddoppia e la sua altezza deve dimezzarsi per conservare l'area. In due dimensioni, il volume si moltiplica per \(2^2=4\), quindi l'altezza deve diventare un quarto. In \(d\) dimensioni compare proprio il fattore \(2^d\).</p></div>
+<section class="card" id="sec7"><div class="tag">7 · Normalizzazione e cambio di scala</div><h2>Da dove arriva il fattore \(h^D\)?</h2>
+<p>Nelle slide il fattore \(h^D\) appare esplicitamente per la Parzen window, perché il kernel è una finestra di altezza 1 e volume \(h^D\). Per il kernel gaussiano, invece, la dipendenza da \(h\) è già inclusa nel fattore di normalizzazione della gaussiana e il suo integrale vale 1.</p>
+<h3>Derivazione per la Parzen window</h3>
+<p>Un ipercubo in \(D\) dimensioni con lato \(h\) ha volume dato dal prodotto dei lati:</p>
+<div class="formula">\[V=\underbrace{h\cdot h\cdots h}_{D\ \text{fattori}}=h^D\]</div>
+<p>Poiché il kernel vale 1 all'interno dell'ipercubo e 0 fuori, il suo integrale coincide con quel volume:</p>
+<div class="formula">\[\int_{\mathbb R^D}k(\mathbf{u})\,d\mathbf{u}=h^D\]</div>
+<p>Sostituendo \(V=h^D\) nella relazione generale delle slide otteniamo:</p>
+<div class="formula">\[\boxed{p(\mathbf{x})\approx\frac{K(\mathbf{x})}{Nh^D}}\]</div>
+<h3>Derivazione per un kernel riscalato e normalizzato</h3>
+<p>Se invece partiamo da un kernel base \(K\) con integrale 1 e definiamo \(k_h(\mathbf{u})=h^{-D}K(\mathbf{u}/h)\), il cambio di variabile \(\mathbf{v}=\mathbf{u}/h\) dà:</p>
+<div class="formula">\[\int_{\mathbb R^D}k_h(\mathbf{u})\,d\mathbf{u}=\int_{\mathbb R^D}h^{-D}K(\mathbf{v})h^D\,d\mathbf{v}=\int_{\mathbb R^D}K(\mathbf{v})\,d\mathbf{v}=1\]</div>
+<p>Questa seconda derivazione spiega la convenzione alternativa \(1/(Nh^D)\,K((\mathbf{x}-\mathbf{x}_n)/h)\). Non va sovrapposta alla definizione gaussiana delle slide, nella quale \(h\) è già dentro \(k\).</p>
 </section>
 
 <section class="card" id="sec8"><div class="tag">8 · Scelta pratica</div><h2>Come scegliere il bandwidth?</h2>
@@ -151,17 +155,15 @@ mjx-container{color:var(--txt)}
 </section>
 
 <section class="card" id="sec9"><div class="tag">9 · Un approccio adattivo</div><h2>k-nearest-neighbour density estimation</h2>
-<p>La KDE fissa la larghezza \(h\) del kernel. Il metodo k-NN fa una scelta diversa: fissa il numero di vicini \(k\) e lascia variare il volume necessario a contenerli.</p>
-<p>Per un punto \(\mathbf{x}\), immaginiamo di allargare una regione attorno a esso finché contiene i suoi \(k\) vicini più prossimi. Chiamiamo \(V_k(\mathbf{x})\) il volume di questa regione. La densità viene stimata approssimativamente come:</p>
-<div class="formula">\[\boxed{\hat p(\mathbf{x})\approx\frac{k}{N\,V_k(\mathbf{x})}}\]</div>
-<p>In una regione molto densa, bastano pochi centimetri (o una piccola distanza) per includere \(k\) punti: il volume è piccolo e la densità stimata è alta. In una regione rarefatta bisogna allargare molto la regione: il volume è grande e la densità stimata è bassa.</p>
-<div class="example"><h4>Esempio numerico</h4><p>Abbiamo \(N=200\) dati e scegliamo \(k=10\). Se il volume che contiene i dieci vicini è \(V_k=0.5\):</p>
-<div class="formula">\[\hat p(\mathbf{x})\approx\frac{10}{200\cdot0.5}=0.1\]</div>
-<p>Se in un altro punto il volume necessario è \(0.1\):</p>
-<div class="formula">\[\hat p(\mathbf{x})\approx\frac{10}{200\cdot0.1}=0.5\]</div>
-<p>La seconda regione è stimata cinque volte più densa.</p></div>
-<p>Il volume deve essere quello della regione geometrica scelta. In una dimensione può essere la lunghezza dell'intervallo; in due dimensioni l'area di una regione; in tre dimensioni il volume di una sfera o di un'altra forma.</p>
-<div class="warning"><b>Nota sulla convenzione:</b> la formula è una stima intuitiva/approssimata. Le versioni precise possono includere correzioni per il conteggio del punto-query e costanti geometriche legate alla forma della regione.</div>
+<p>La KDE fissa la dimensione della finestra e conta quanti dati contribuiscono. Il metodo k-NN fa il contrario: fissa il numero \(K\) di vicini e aumenta il volume \(V\) attorno al punto \(\mathbf{x}\) finché la regione contiene \(K\) osservazioni.</p>
+<p>La relazione statistica di partenza mostrata nelle slide è:</p>
+<div class="formula">\[p(\mathbf{x})\approx\frac{K}{NV}\]</div>
+<p>Nel metodo k-NN, \(K\) è fissato e \(V=V_K(\mathbf{x})\) viene determinato dai dati:</p>
+<div class="formula">\[\boxed{\hat p(\mathbf{x})\approx\frac{K}{N\,V_K(\mathbf{x})}}\]</div>
+<p>In una regione densa bastano un volume piccolo e distanze ridotte per includere \(K\) punti: la densità stimata è alta. In una regione rarefatta occorre un volume maggiore: la densità stimata è bassa.</p>
+<div class="example"><h4>Esempio numerico</h4><p>Con \(N=200\), \(K=10\) e \(V_K=0.5\):</p><div class="formula">\[\hat p(\mathbf{x})\approx\frac{10}{200\cdot0.5}=0.1\]</div><p>Se il volume necessario è \(0.1\), la stima diventa \(10/(200\cdot0.1)=0.5\), cinque volte maggiore.</p></div>
+<div class="warning"><b>Precisazione importante delle slide:</b> il modello k-NN descritto qui, rigorosamente, non è una vera densità di probabilità, perché l'integrale su tutto lo spazio diverge. Il professore lo evidenzia esplicitamente nella slide 30. Quindi la formula va interpretata come una stima locale della densità, non come una pdf globalmente normalizzata.</div>
+<p>Il volume \(V_K(\mathbf{x})\) dipende dalla regione geometrica scelta. Nelle slide si considera una ipersfera centrata in \(\mathbf{x}\), che cresce fino a includere \(K\) dei \(N\) dati.</p>
 </section>
 
 <section class="card" id="sec10"><div class="tag">10 · Parametro k</div><h2>Che cosa succede se cambiamo k?</h2>
@@ -199,7 +201,7 @@ mjx-container{color:var(--txt)}
 <section class="card" id="exercises"><div class="tag">Allenamento</div><h2>Esercizi svolti e proposti</h2>
 <h3>Esercizio 1 — Istogramma</h3><p>Un bin di ampiezza 4 contiene 30 osservazioni su un dataset di 200. Calcola la densità stimata e la probabilità stimata del bin.</p><button onclick="toggleAnswer('a1')">Mostra soluzione</button><div class="answer" id="a1">Densità = 30/(200·4) = 0.0375. Probabilità del bin = 0.0375·4 = 0.15, cioè il 15%.</div>
 <h3>Esercizio 2 — Effetto del bandwidth</h3><p>La KDE presenta molti picchi stretti e irregolari. Quale modifica proveresti per prima?</p><button onclick="toggleAnswer('a2')">Mostra soluzione</button><div class="answer" id="a2">Proverei ad aumentare h. Kernel più larghi rendono la stima più liscia. Attenzione a non aumentarlo troppo, altrimenti picchi realmente distinti potrebbero fondersi.</div>
-<h3>Esercizio 3 — Fattore dimensionale</h3><p>In 5 dimensioni, se h viene moltiplicato per 2, di quanto cambia il fattore \(h^{-d}\)?</p><button onclick="toggleAnswer('a3')">Mostra soluzione</button><div class="answer" id="a3">Diventa 2⁻⁵ volte il valore precedente, cioè 1/32. Il volume associato al bandwidth cresce di un fattore 32.</div>
+<h3>Esercizio 3 — Fattore dimensionale</h3><p>In 5 dimensioni, se h viene moltiplicato per 2, di quanto cambia il fattore \(h^{-d}\)?</p><button onclick="toggleAnswer('a3')">Mostra soluzione</button><div class="answer" id="a3">Il volume h^D cresce di 2^5=32 volte.</div>
 <h3>Esercizio 4 — k-NN</h3><p>Con \(N=100\) e \(k=5\), il volume che contiene i vicini è 0.25. Calcola la densità approssimata.</p><button onclick="toggleAnswer('a4')">Mostra soluzione</button><div class="answer" id="a4">p̂(x) ≈ 5/(100·0.25) = 5/25 = 0.2.</div>
 <h3>Esercizio 5 — Curse of dimensionality</h3><p>Perché un metodo basato sui vicini può diventare poco efficace con molte feature?</p><button onclick="toggleAnswer('a5')">Mostra soluzione</button><div class="answer" id="a5">Lo spazio cresce rapidamente e i dati diventano radi. Per trovare k vicini occorre allargare molto il volume, che può includere punti non più realmente locali. Le distanze diventano inoltre meno discriminanti.</div>
 </section>
@@ -207,7 +209,7 @@ mjx-container{color:var(--txt)}
 <section class="card quiz" id="quiz"><div class="tag">Autoverifica</div><h2>Quiz di comprensione</h2>
 <div class="q" data-a="b" data-e="La densità è massa di probabilità divisa per volume: n_B/(N·V)."><p><b>1.</b> Un bin contiene \(n_B\) punti su \(N\) e ha volume \(V\). Qual è la densità stimata?</p><label><input type="radio" name="q1" value="a"> \(n_B/N\)</label><label><input type="radio" name="q1" value="b"> \(n_B/(NV)\)</label><label><input type="radio" name="q1" value="c"> \(NV/n_B\)</label></div>
 <div class="q" data-a="a" data-e="Un bandwidth troppo grande produce una stima molto liscia e può cancellare dettagli reali."><p><b>2.</b> Che cosa può succedere se il bandwidth della KDE è troppo grande?</p><label><input type="radio" name="q2" value="a"> Picchi distinti possono fondersi</label><label><input type="radio" name="q2" value="b"> Ogni punto produce un picco sempre più stretto</label><label><input type="radio" name="q2" value="c"> La densità non integra più a 1</label></div>
-<div class="q" data-a="c" data-e="Il fattore h⁻ᵈ compensa il cambiamento di volume quando il kernel viene riscalato in d dimensioni."><p><b>3.</b> Perché nella KDE compare \(h^{-d}\)?</p><label><input type="radio" name="q3" value="a"> Per aumentare il numero di osservazioni</label><label><input type="radio" name="q3" value="b"> Per rendere il kernel negativo</label><label><input type="radio" name="q3" value="c"> Per mantenere l'integrale del kernel uguale a 1</label></div>
+<div class="q" data-a="c" data-e="Il fattore hᵈ è il volume della Parzen window; per un kernel già normalizzato come la gaussiana delle slide, h è già incluso nel kernel."><p><b>3.</b> Perché nella KDE compare \(h^{-d}\)?</p><label><input type="radio" name="q3" value="a"> Per aumentare il numero di osservazioni</label><label><input type="radio" name="q3" value="b"> Per rendere il kernel negativo</label><label><input type="radio" name="q3" value="c"> Per mantenere l'integrale del kernel uguale a 1</label></div>
 <div class="q" data-a="b" data-e="k-NN fissa k e lascia adattare il volume necessario a contenerli."><p><b>4.</b> Nel metodo k-NN per densità, che cosa viene fissato?</p><label><input type="radio" name="q4" value="a"> Il volume della regione</label><label><input type="radio" name="q4" value="b"> Il numero di vicini k</label><label><input type="radio" name="q4" value="c"> Il bandwidth h</label></div>
 <div class="q" data-a="a" data-e="Con più dimensioni, lo spazio diventa rapidamente più grande e i dati più radi."><p><b>5.</b> Qual è il problema centrale della curse of dimensionality?</p><label><input type="radio" name="q5" value="a"> La sparsità dello spazio e la crescita rapida del volume</label><label><input type="radio" name="q5" value="b"> Il numero di dati diventa automaticamente zero</label><label><input type="radio" name="q5" value="c"> La densità diventa sempre negativa</label></div>
 <button onclick="gradeQuiz()">Correggi il quiz</button><div class="answer" id="quizResult"></div>
