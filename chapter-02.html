@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Capitolo 2 · Bayes Decision Theory | ML Academy</title>
-<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],packages:{'[+]':['ams']},tags:'ams'},chtml:{scale:1.04}};</script>
+<script>window.MathJax={tex:{inlineMath:[['\(','\)']],displayMath:[['\[','\]']],packages:{'[+]':['ams']},tags:'ams'},chtml:{scale:1.04}};</script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 <style>
 :root{--bg:#08111f;--panel:#111e31;--panel2:#0b192a;--line:#2b405e;--txt:#edf4ff;--muted:#a9bad2;--blue:#8db8ff;--cyan:#6de0d0;--gold:#f2cb78;--green:#8ce0ad;--red:#ff9c9c}
@@ -16,78 +16,78 @@
 <a href="#s1">1. Il problema decisionale</a><a href="#s2">2. Prior, likelihood, evidence e posterior</a><a href="#s3">3. Classificazione MAP e ML</a><a href="#s4">4. Loss e rischio Bayesiano</a><a href="#s5">5. Caso binario: derivazione della soglia</a><a href="#s6">6. Esempio numerico completo: test diagnostico</a><a href="#s7">7. Likelihood ratio e confini decisionali</a><a href="#s8">8. Matrice di confusione, ROC e metriche</a><a href="#s9">9. Procedura pratica e trappole d'esame</a><a href="#ex">10. Esercizi svolti e autonomi</a><a href="#quiz">11. Quiz finale</a><a href="#check">12. Checklist</a></section>
 
 <section class="card" id="s1"><h2>1. Il problema decisionale</h2>
-<p>Immagina di osservare un vettore di feature \\(\\mathbf{x}\\): il risultato di un esame medico, le caratteristiche di un'immagine o le parole contenute in un'email. Devi scegliere un'azione, per esempio assegnare una classe. La realtà (la classe vera) non è nota al momento della decisione.</p>
-<p>La teoria Bayesiana separa tre elementi:</p><div class="grid"><div class="card"><h4>Stato del mondo</h4><p>La classe vera \\(C_j\\), che non osserviamo direttamente.</p></div><div class="card"><h4>Informazione osservata</h4><p>Le feature \\(\\mathbf{x}\\), che modificano ciò che crediamo sulle classi.</p></div><div class="card"><h4>Azione</h4><p>La decisione \\(\\alpha_i\\) che dobbiamo prendere.</p></div><div class="card"><h4>Conseguenza</h4><p>Una loss \\(L(\\alpha_i,C_j)\\), cioè il costo dell'azione se lo stato vero è \\(C_j\\).</p></div></div>
+<p>Immagina di osservare un vettore di feature \(\mathbf{x}\): il risultato di un esame medico, le caratteristiche di un'immagine o le parole contenute in un'email. Devi scegliere un'azione, per esempio assegnare una classe. La realtà (la classe vera) non è nota al momento della decisione.</p>
+<p>La teoria Bayesiana separa tre elementi:</p><div class="grid"><div class="card"><h4>Stato del mondo</h4><p>La classe vera \(C_j\), che non osserviamo direttamente.</p></div><div class="card"><h4>Informazione osservata</h4><p>Le feature \(\mathbf{x}\), che modificano ciò che crediamo sulle classi.</p></div><div class="card"><h4>Azione</h4><p>La decisione \(\alpha_i\) che dobbiamo prendere.</p></div><div class="card"><h4>Conseguenza</h4><p>Una loss \(L(\alpha_i,C_j)\), cioè il costo dell'azione se lo stato vero è \(C_j\).</p></div></div>
 <div class="definition"><b>Principio fondamentale.</b> Prima stimiamo quanto è plausibile ogni classe dato ciò che abbiamo osservato (posterior); poi scegliamo l'azione che minimizza il costo medio atteso rispetto a quel posterior.</div>
 <p>La distinzione è importante: stimare una probabilità e prendere una decisione non sono la stessa operazione. La stessa probabilità può giustificare decisioni diverse se cambiano i costi.</p></section>
 
 <section class="card" id="s2"><h2>2. Prior, likelihood, evidence e posterior</h2>
-<p>Per una classe \\(C_k\\), distinguiamo quattro quantità. Non scambiarle: è uno degli errori concettuali più frequenti.</p>
+<p>Per una classe \(C_k\), distinguiamo quattro quantità. Non scambiarle: è uno degli errori concettuali più frequenti.</p>
 <table><tr><th>Quantità</th><th>Notazione</th><th>Significato</th></tr>
-<tr><td>Prior</td><td>\\(p(C_k)\\)</td><td>Probabilità della classe prima di osservare \\(\\mathbf{x}\\).</td></tr>
-<tr><td>Likelihood</td><td>\\(p(\\mathbf{x}\\mid C_k)\\)</td><td>Quanto è compatibile l'osservazione con la classe ipotizzata.</td></tr>
-<tr><td>Evidence</td><td>\\(p(\\mathbf{x})\\)</td><td>Probabilità/densità marginale dell'osservazione, considerando tutte le classi.</td></tr>
-<tr><td>Posterior</td><td>\\(p(C_k\\mid\\mathbf{x})\\)</td><td>Probabilità della classe dopo aver osservato le feature.</td></tr></table>
-<div class="formula">\\[p(C_k\\mid\\mathbf{x})=\\frac{p(\\mathbf{x}\\mid C_k)p(C_k)}{p(\\mathbf{x})}\\]</div>
-<p>Se le classi \\(C_1,\\ldots,C_K\\) sono esaustive e mutuamente esclusive, la regola della probabilità totale dà:</p>
-<div class="formula">\\[p(\\mathbf{x})=\\sum_{j=1}^{K}p(\\mathbf{x}\\mid C_j)p(C_j)\\]</div>
-<p>Quindi:</p><div class="formula">\\[p(C_k\\mid\\mathbf{x})=\\frac{p(\\mathbf{x}\\mid C_k)p(C_k)}{\\sum_jp(\\mathbf{x}\\mid C_j)p(C_j)},\\qquad \\sum_kp(C_k\\mid\\mathbf{x})=1\\]</div>
-<div class="warning"><b>Attenzione alle variabili continue.</b> Se \\(\\mathbf{x}\\) è continua, \\(p(\\mathbf{x}\\mid C_k)\\) e \\(p(\\mathbf{x})\\) sono densità, non probabilità puntuali. Una densità può essere maggiore di 1; la probabilità si ottiene integrando su una regione.</div>
-<div class="example"><h4>Esempio semplice a due classi</h4><p>Siano \\(p(C_1)=0.2\\), \\(p(C_2)=0.8\\), \\(p(x\\mid C_1)=0.7\\) e \\(p(x\\mid C_2)=0.1\\). I contributi non normalizzati sono:</p><div class="formula">\\[0.7\\cdot0.2=0.14,\\qquad 0.1\\cdot0.8=0.08\\]</div><p>L'evidence vale \\(0.14+0.08=0.22\\). Pertanto \\(p(C_1\\mid x)=0.14/0.22\\approx0.636\\) e \\(p(C_2\\mid x)\\approx0.364\\).</p></div>
+<tr><td>Prior</td><td>\(p(C_k)\)</td><td>Probabilità della classe prima di osservare \(\mathbf{x}\).</td></tr>
+<tr><td>Likelihood</td><td>\(p(\mathbf{x}\mid C_k)\)</td><td>Quanto è compatibile l'osservazione con la classe ipotizzata.</td></tr>
+<tr><td>Evidence</td><td>\(p(\mathbf{x})\)</td><td>Probabilità/densità marginale dell'osservazione, considerando tutte le classi.</td></tr>
+<tr><td>Posterior</td><td>\(p(C_k\mid\mathbf{x})\)</td><td>Probabilità della classe dopo aver osservato le feature.</td></tr></table>
+<div class="formula">\[p(C_k\mid\mathbf{x})=\frac{p(\mathbf{x}\mid C_k)p(C_k)}{p(\mathbf{x})}\]</div>
+<p>Se le classi \(C_1,\ldots,C_K\) sono esaustive e mutuamente esclusive, la regola della probabilità totale dà:</p>
+<div class="formula">\[p(\mathbf{x})=\sum_{j=1}^{K}p(\mathbf{x}\mid C_j)p(C_j)\]</div>
+<p>Quindi:</p><div class="formula">\[p(C_k\mid\mathbf{x})=\frac{p(\mathbf{x}\mid C_k)p(C_k)}{\sum_jp(\mathbf{x}\mid C_j)p(C_j)},\qquad \sum_kp(C_k\mid\mathbf{x})=1\]</div>
+<div class="warning"><b>Attenzione alle variabili continue.</b> Se \(\mathbf{x}\) è continua, \(p(\mathbf{x}\mid C_k)\) e \(p(\mathbf{x})\) sono densità, non probabilità puntuali. Una densità può essere maggiore di 1; la probabilità si ottiene integrando su una regione.</div>
+<div class="example"><h4>Esempio semplice a due classi</h4><p>Siano \(p(C_1)=0.2\), \(p(C_2)=0.8\), \(p(x\mid C_1)=0.7\) e \(p(x\mid C_2)=0.1\). I contributi non normalizzati sono:</p><div class="formula">\[0.7\cdot0.2=0.14,\qquad 0.1\cdot0.8=0.08\]</div><p>L'evidence vale \(0.14+0.08=0.22\). Pertanto \(p(C_1\mid x)=0.14/0.22\approx0.636\) e \(p(C_2\mid x)\approx0.364\).</p></div>
 <div class="interactive"><h4>Esperimento: quanto conta la prior?</h4><p>Supponiamo un test con sensibilità 90% e tasso di falso positivo 5%. Modifica la prevalenza (prior) e osserva come cambia la probabilità di malattia dopo un risultato positivo.</p><label>Prevalenza: <b id="prevLabel">1%</b></label><input id="prev" type="range" min="1" max="50" value="1"><div class="grid"><div><p class="small">Posterior dopo test positivo</p><div class="metric" id="postValue">15.38%</div></div><div><p class="small">Probabilità di test positivo</p><div class="metric" id="positiveValue">5.85%</div></div></div><div class="bar"><span id="postBar" style="width:15.38%"></span></div><p id="priorExplain" class="small">Con una prevalenza bassa, molti positivi possono essere falsi positivi anche se il test è sensibile.</p></div>
 </section>
 
 <section class="card" id="s3"><h2>3. Classificazione MAP e ML</h2>
 <p>Una volta calcolato il posterior, una scelta naturale è assegnare la classe con posterior più alto. Questa regola è detta <b>Maximum A Posteriori (MAP)</b>.</p>
-<div class="formula">\\[C^*(\\mathbf{x})=\\arg\\max_k p(C_k\\mid\\mathbf{x})\\]</div>
-<p>Sostituiamo la regola di Bayes:</p><ol><li>\\(C^*=\\arg\\max_k \\frac{p(\\mathbf{x}\\mid C_k)p(C_k)}{p(\\mathbf{x})}\\).</li><li>Per una data osservazione \\(\\mathbf{x}\\), il denominatore \\(p(\\mathbf{x})\\) è uguale per tutte le classi.</li><li>Possiamo eliminarlo dall'argomento del massimo.</li></ol>
-<div class="formula">\\[\\boxed{C^*(\\mathbf{x})=\\arg\\max_k p(\\mathbf{x}\\mid C_k)p(C_k)}\\]</div>
-<p>Se tutte le classi hanno prior uguali, il fattore \\(p(C_k)\\) è costante e MAP diventa:</p><div class="formula">\\[C^*(\\mathbf{x})=\\arg\\max_k p(\\mathbf{x}\\mid C_k)\\]</div>
+<div class="formula">\[C^*(\mathbf{x})=\arg\max_k p(C_k\mid\mathbf{x})\]</div>
+<p>Sostituiamo la regola di Bayes:</p><ol><li>\(C^*=\arg\max_k \frac{p(\mathbf{x}\mid C_k)p(C_k)}{p(\mathbf{x})}\).</li><li>Per una data osservazione \(\mathbf{x}\), il denominatore \(p(\mathbf{x})\) è uguale per tutte le classi.</li><li>Possiamo eliminarlo dall'argomento del massimo.</li></ol>
+<div class="formula">\[\boxed{C^*(\mathbf{x})=\arg\max_k p(\mathbf{x}\mid C_k)p(C_k)}\]</div>
+<p>Se tutte le classi hanno prior uguali, il fattore \(p(C_k)\) è costante e MAP diventa:</p><div class="formula">\[C^*(\mathbf{x})=\arg\max_k p(\mathbf{x}\mid C_k)\]</div>
 <p>Questa è la regola di <b>Maximum Likelihood (ML) classification</b>.</p>
-<div class="warning"><b>MAP classification e MLE non sono sinonimi.</b> MAP sceglie una classe massimizzando il posterior sulle classi. MLE (Maximum Likelihood Estimation) stima un parametro \\(\\theta\\) massimizzando la likelihood dei dati \\(p(\\mathcal D\\mid\\theta)\\). ML classification è invece la regola di classificazione basata sulla likelihood di classe.</div>
-<div class="example"><h4>Esempio: l'effetto delle prior</h4><p>Supponi che per un'osservazione \\(x\\), \\(p(x\\mid C_1)=0.6\\) e \\(p(x\\mid C_2)=0.4\\). Se le prior sono 0.5 e 0.5, vince \\(C_1\\). Se invece le prior sono 0.1 e 0.9, i punteggi diventano 0.06 e 0.36: MAP sceglie \\(C_2\\), nonostante la likelihood di \\(C_1\\) sia più alta.</p></div>
+<div class="warning"><b>MAP classification e MLE non sono sinonimi.</b> MAP sceglie una classe massimizzando il posterior sulle classi. MLE (Maximum Likelihood Estimation) stima un parametro \(\theta\) massimizzando la likelihood dei dati \(p(\mathcal D\mid\theta)\). ML classification è invece la regola di classificazione basata sulla likelihood di classe.</div>
+<div class="example"><h4>Esempio: l'effetto delle prior</h4><p>Supponi che per un'osservazione \(x\), \(p(x\mid C_1)=0.6\) e \(p(x\mid C_2)=0.4\). Se le prior sono 0.5 e 0.5, vince \(C_1\). Se invece le prior sono 0.1 e 0.9, i punteggi diventano 0.06 e 0.36: MAP sceglie \(C_2\), nonostante la likelihood di \(C_1\) sia più alta.</p></div>
 </section>
 
 <section class="card" id="s4"><h2>4. Loss e rischio Bayesiano</h2>
 <p>MAP tratta implicitamente tutti gli errori come ugualmente costosi (loss 0–1). Nelle applicazioni reali questa ipotesi può essere sbagliata. Per formalizzare i costi introduciamo la funzione di loss.</p>
-<p>\\(L(\\alpha_i,C_j)\\) è il costo di scegliere l'azione \\(\\alpha_i\\) quando la classe vera è \\(C_j\\). Per una decisione fissata e un'osservazione \\(\\mathbf{x}\\), il <b>rischio condizionato</b> è il costo medio rispetto al posterior:</p>
-<div class="formula">\\[R(\\alpha_i\\mid\\mathbf{x})=\\sum_{j=1}^{K}L(\\alpha_i,C_j)p(C_j\\mid\\mathbf{x})\\]</div>
-<p>La decisione Bayesiana ottima minimizza il rischio:</p><div class="formula">\\[\\boxed{\\alpha^*(\\mathbf{x})=\\arg\\min_i R(\\alpha_i\\mid\\mathbf{x})}\\]</div>
+<p>\(L(\alpha_i,C_j)\) è il costo di scegliere l'azione \(\alpha_i\) quando la classe vera è \(C_j\). Per una decisione fissata e un'osservazione \(\mathbf{x}\), il <b>rischio condizionato</b> è il costo medio rispetto al posterior:</p>
+<div class="formula">\[R(\alpha_i\mid\mathbf{x})=\sum_{j=1}^{K}L(\alpha_i,C_j)p(C_j\mid\mathbf{x})\]</div>
+<p>La decisione Bayesiana ottima minimizza il rischio:</p><div class="formula">\[\boxed{\alpha^*(\mathbf{x})=\arg\min_i R(\alpha_i\mid\mathbf{x})}\]</div>
 <p>Questa è la regola generale. La MAP è un caso particolare, non la teoria completa.</p>
 <h3>4.1 Matrice di loss</h3><p>Per due classi e due azioni (prediciere (C_1) oppure (C_2)), una matrice generica è:</p>
-<table><tr><th>Decisione / Classe vera</th><th>\\(C_1\\)</th><th>\\(C_2\\)</th></tr><tr><td>Decidi \\(C_1\\)</td><td>\\(L_{11}\\)</td><td>\\(L_{12}\\)</td></tr><tr><td>Decidi \\(C_2\\)</td><td>\\(L_{21}\\)</td><td>\\(L_{22}\\)</td></tr></table>
-<p>Il rischio della prima azione è \\(R(\\alpha_1|x)=L_{11}p(C_1|x)+L_{12}p(C_2|x)\\). Il rischio della seconda è \\(R(\\alpha_2|x)=L_{21}p(C_1|x)+L_{22}p(C_2|x)\\). Scegli la prima quando il primo rischio è minore del secondo.</p>
-<div class="definition"><b>Interpretazione geometrica.</b> Nel caso binario, ogni rischio è una funzione lineare del posterior \\(p(C_1|x)\\). La soglia decisionale è il punto in cui i due rischi si eguagliano. Cambiare i costi sposta il punto di intersezione e quindi il confine decisionale.</div>
+<table><tr><th>Decisione / Classe vera</th><th>\(C_1\)</th><th>\(C_2\)</th></tr><tr><td>Decidi \(C_1\)</td><td>\(L_{11}\)</td><td>\(L_{12}\)</td></tr><tr><td>Decidi \(C_2\)</td><td>\(L_{21}\)</td><td>\(L_{22}\)</td></tr></table>
+<p>Il rischio della prima azione è \(R(\alpha_1|x)=L_{11}p(C_1|x)+L_{12}p(C_2|x)\). Il rischio della seconda è \(R(\alpha_2|x)=L_{21}p(C_1|x)+L_{22}p(C_2|x)\). Scegli la prima quando il primo rischio è minore del secondo.</p>
+<div class="definition"><b>Interpretazione geometrica.</b> Nel caso binario, ogni rischio è una funzione lineare del posterior \(p(C_1|x)\). La soglia decisionale è il punto in cui i due rischi si eguagliano. Cambiare i costi sposta il punto di intersezione e quindi il confine decisionale.</div>
 </section>
 
 <section class="card" id="s5"><h2>5. Caso binario: derivazione della soglia</h2>
-<p>Consideriamo il caso più comune: costo zero per le decisioni corrette, costo \\(C_{FP}\\) per un falso positivo (decidere (C_1) quando è vera (C_2)) e costo \\(C_{FN}\\) per un falso negativo (decidere (C_2) quando è vera (C_1)).</p>
-<table><tr><th></th><th>Vera \\(C_1\\)</th><th>Vera \\(C_2\\)</th></tr><tr><td>Predici \\(C_1\\)</td><td>0</td><td>\\(C_{FP}\\)</td></tr><tr><td>Predici \\(C_2\\)</td><td>\\(C_{FN}\\)</td><td>0</td></tr></table>
-<p>Rischio se scegliamo \\(C_1\\):</p><div class="formula">\\[R(C_1|x)=C_{FP}p(C_2|x)\\]</div>
-<p>Rischio se scegliamo \\(C_2\\):</p><div class="formula">\\[R(C_2|x)=C_{FN}p(C_1|x)\\]</div>
-<p>Conviene scegliere (C_1) se:</p><div class="formula">\\[C_{FP}p(C_2|x)&lt;C_{FN}p(C_1|x)\\]</div>
-<p>Poiché \\(p(C_2|x)=1-p(C_1|x)\\):</p><div class="formula">\\[C_{FP}(1-p_1)&lt;C_{FN}p_1\\]</div>
-<div class="formula">\\[C_{FP}&lt;(C_{FP}+C_{FN})p_1\\]</div>
-<div class="formula">\\[\\boxed{p(C_1|x)>\\frac{C_{FP}}{C_{FP}+C_{FN}}}\\]</div>
-<p>Quindi la soglia è \\(\\tau=C_{FP}/(C_{FP}+C_{FN})\\). Se i due costi sono uguali, \\(\\tau=0.5\\), e la regola coincide con MAP. Se il falso negativo è molto più costoso, la soglia diminuisce: basta una probabilità più bassa per decidere (C_1).</p>
+<p>Consideriamo il caso più comune: costo zero per le decisioni corrette, costo \(C_{FP}\) per un falso positivo (decidere (C_1) quando è vera (C_2)) e costo \(C_{FN}\) per un falso negativo (decidere (C_2) quando è vera (C_1)).</p>
+<table><tr><th></th><th>Vera \(C_1\)</th><th>Vera \(C_2\)</th></tr><tr><td>Predici \(C_1\)</td><td>0</td><td>\(C_{FP}\)</td></tr><tr><td>Predici \(C_2\)</td><td>\(C_{FN}\)</td><td>0</td></tr></table>
+<p>Rischio se scegliamo \(C_1\):</p><div class="formula">\[R(C_1|x)=C_{FP}p(C_2|x)\]</div>
+<p>Rischio se scegliamo \(C_2\):</p><div class="formula">\[R(C_2|x)=C_{FN}p(C_1|x)\]</div>
+<p>Conviene scegliere (C_1) se:</p><div class="formula">\[C_{FP}p(C_2|x)&lt;C_{FN}p(C_1|x)\]</div>
+<p>Poiché \(p(C_2|x)=1-p(C_1|x)\):</p><div class="formula">\[C_{FP}(1-p_1)&lt;C_{FN}p_1\]</div>
+<div class="formula">\[C_{FP}&lt;(C_{FP}+C_{FN})p_1\]</div>
+<div class="formula">\[\boxed{p(C_1|x)>\frac{C_{FP}}{C_{FP}+C_{FN}}}\]</div>
+<p>Quindi la soglia è \(\tau=C_{FP}/(C_{FP}+C_{FN})\). Se i due costi sono uguali, \(\tau=0.5\), e la regola coincide con MAP. Se il falso negativo è molto più costoso, la soglia diminuisce: basta una probabilità più bassa per decidere (C_1).</p>
 <div class="interactive"><h4>Esperimento: sposta i costi, cambia la soglia</h4><label>Costo falso positivo: <b id="fpLabel">1</b></label><input id="fp" type="range" min="1" max="20" value="1"><label>Costo falso negativo: <b id="fnLabel">1</b></label><input id="fn" type="range" min="1" max="20" value="1"><div class="grid"><div><p class="small">Soglia posterior per scegliere C₁</p><div class="metric" id="threshold">50.0%</div></div><div><p class="small">Interpretazione</p><p id="thresholdText">Con costi uguali, la soglia è 0.5.</p></div></div><div class="bar"><span id="thresholdBar" style="width:50%"></span></div></div>
 </section>
 
 <section class="card" id="s6"><h2>6. Esempio numerico completo: test diagnostico</h2>
 <p>Una malattia ha prevalenza dell'1%. Un test ha sensibilità del 90% e specificità del 95%. Calcoliamo la probabilità di malattia dopo un test positivo.</p>
-<p><b>Step 1 — Definisci gli eventi.</b> \\(D\\): malattia; \\(\\neg D\\): assenza di malattia; (+): test positivo.</p>
-<p><b>Step 2 — Scrivi i dati nel verso corretto.</b></p><div class="formula">\\[p(D)=0.01,\quad p(\\neg D)=0.99\\]</div><div class="formula">\\[p(+|D)=0.90,\quad p(+|\\neg D)=1-0.95=0.05\\]</div>
-<p><b>Step 3 — Calcola la probabilità totale di un positivo.</b></p><div class="formula">\\[p(+)=p(+|D)p(D)+p(+|\\neg D)p(\\neg D)\\]</div><div class="formula">\\[p(+)=0.90\\cdot0.01+0.05\\cdot0.99=0.0585\\]</div>
-<p><b>Step 4 — Applica Bayes.</b></p><div class="formula">\\[p(D|+)=\\frac{0.90\\cdot0.01}{0.0585}=0.1538\\approx15.38\\%\\]</div>
+<p><b>Step 1 — Definisci gli eventi.</b> \(D\): malattia; \(\neg D\): assenza di malattia; (+): test positivo.</p>
+<p><b>Step 2 — Scrivi i dati nel verso corretto.</b></p><div class="formula">\[p(D)=0.01,\quad p(\neg D)=0.99\]</div><div class="formula">\[p(+|D)=0.90,\quad p(+|\neg D)=1-0.95=0.05\]</div>
+<p><b>Step 3 — Calcola la probabilità totale di un positivo.</b></p><div class="formula">\[p(+)=p(+|D)p(D)+p(+|\neg D)p(\neg D)\]</div><div class="formula">\[p(+)=0.90\cdot0.01+0.05\cdot0.99=0.0585\]</div>
+<p><b>Step 4 — Applica Bayes.</b></p><div class="formula">\[p(D|+)=\frac{0.90\cdot0.01}{0.0585}=0.1538\approx15.38\%\]</div>
 <div class="warning"><b>Il 90% non è la probabilità di essere malato dopo un positivo.</b> È la probabilità di un test positivo dato che la persona è malata. Il posterior è circa 15.4% perché la malattia è rara e i falsi positivi provengono da una popolazione molto più numerosa.</div>
 <h3>6.1 Verifica con una popolazione di 10.000 persone</h3><table><tr><th></th><th>Malattia</th><th>No malattia</th><th>Totale</th></tr><tr><td>Test positivo</td><td>90</td><td>495</td><td>585</td></tr><tr><td>Test negativo</td><td>10</td><td>9.405</td><td>9.415</td></tr><tr><td>Totale</td><td>100</td><td>9.900</td><td>10.000</td></tr></table>
-<p>Tra i 585 positivi, 90 sono veri positivi: \\(90/585=15.38\\%\\). La tabella rende visibile l'effetto della base rate.</p>
+<p>Tra i 585 positivi, 90 sono veri positivi: \(90/585=15.38\%\). La tabella rende visibile l'effetto della base rate.</p>
 </section>
 
 <section class="card" id="s7"><h2>7. Likelihood ratio e confini decisionali</h2>
-<p>Nel caso binario, con costi generali (L_{ij}), confrontiamo i rischi delle due azioni:</p><div class="formula">\\[R(\\alpha_1|x)=L_{11}p(C_1|x)+L_{12}p(C_2|x)\\]</div><div class="formula">\\[R(\\alpha_2|x)=L_{21}p(C_1|x)+L_{22}p(C_2|x)\\]</div>
-<p>Decidiamo \\(\\alpha_1\\) se \\(R(\\alpha_1|x)&lt;R(\\alpha_2|x)\\). Sostituendo Bayes e riordinando (assumendo denominatori positivi), otteniamo il confronto tra likelihood ratio e soglia:</p>
-<div class="formula">\\[\\boxed{\\frac{p(x|C_1)}{p(x|C_2)}>\\frac{(L_{12}-L_{22})p(C_2)}{(L_{21}-L_{11})p(C_1)}}\\]</div>
+<p>Nel caso binario, con costi generali (L_{ij}), confrontiamo i rischi delle due azioni:</p><div class="formula">\[R(\alpha_1|x)=L_{11}p(C_1|x)+L_{12}p(C_2|x)\]</div><div class="formula">\[R(\alpha_2|x)=L_{21}p(C_1|x)+L_{22}p(C_2|x)\]</div>
+<p>Decidiamo \(\alpha_1\) se \(R(\alpha_1|x)&lt;R(\alpha_2|x)\). Sostituendo Bayes e riordinando (assumendo denominatori positivi), otteniamo il confronto tra likelihood ratio e soglia:</p>
+<div class="formula">\[\boxed{\frac{p(x|C_1)}{p(x|C_2)}>\frac{(L_{12}-L_{22})p(C_2)}{(L_{21}-L_{11})p(C_1)}}\]</div>
 <p>La parte sinistra è il <b>likelihood ratio</b>: misura quanto l'osservazione supporta (C_1) rispetto a (C_2). La parte destra raccoglie prior e costi. Quindi un'evidenza identica può portare a decisioni diverse se cambiano prevalenza o conseguenze degli errori.</p>
 <div class="intuition"><b>Da ricordare.</b> Le densità descrivono i dati; le prior descrivono quanto erano plausibili le classi prima dei dati; la loss descrive quanto ci importa sbagliare in un modo o nell'altro. La decisione ottima combina tutte e tre.</div>
 </section>
@@ -95,15 +95,15 @@
 <section class="card" id="s8"><h2>8. Matrice di confusione, ROC e metriche</h2>
 <p>Una volta fissata una soglia, possiamo confrontare predizioni e classi vere tramite la matrice di confusione.</p>
 <table><tr><th></th><th>Predetto positivo</th><th>Predetto negativo</th></tr><tr><th>Vero positivo</th><td>TP</td><td>FN</td></tr><tr><th>Vero negativo</th><td>FP</td><td>TN</td></tr></table>
-<div class="grid"><div class="card"><h4>Recall / Sensibilità / TPR</h4><div class="formula">\\[\\frac{TP}{TP+FN}\\]</div><p>Quota dei positivi reali che troviamo.</p></div><div class="card"><h4>Specificità / TNR</h4><div class="formula">\\[\\frac{TN}{TN+FP}\\]</div><p>Quota dei negativi reali riconosciuti.</p></div><div class="card"><h4>False Positive Rate</h4><div class="formula">\\[\\frac{FP}{FP+TN}=1-\\mathrm{Specificity}\\]</div><p>Quota di negativi classificati erroneamente come positivi.</p></div><div class="card"><h4>Precision</h4><div class="formula">\\[\\frac{TP}{TP+FP}\\]</div><p>Quota dei positivi predetti che sono davvero positivi.</p></div></div>
+<div class="grid"><div class="card"><h4>Recall / Sensibilità / TPR</h4><div class="formula">\[\frac{TP}{TP+FN}\]</div><p>Quota dei positivi reali che troviamo.</p></div><div class="card"><h4>Specificità / TNR</h4><div class="formula">\[\frac{TN}{TN+FP}\]</div><p>Quota dei negativi reali riconosciuti.</p></div><div class="card"><h4>False Positive Rate</h4><div class="formula">\[\frac{FP}{FP+TN}=1-\mathrm{Specificity}\]</div><p>Quota di negativi classificati erroneamente come positivi.</p></div><div class="card"><h4>Precision</h4><div class="formula">\[\frac{TP}{TP+FP}\]</div><p>Quota dei positivi predetti che sono davvero positivi.</p></div></div>
 <p>La <b>ROC curve</b> rappresenta il TPR in funzione del FPR al variare della soglia. Abbassare la soglia tende ad aumentare sia TPR sia FPR. L'AUC riassume la capacità di ordinare un positivo casuale sopra un negativo casuale; non sceglie da sola la soglia operativa e non codifica direttamente i costi applicativi.</p>
 <div class="warning"><b>Precision e recall non sono intercambiabili.</b> Recall risponde a «quanti positivi reali recupero?». Precision risponde a «quanti dei positivi che segnalo sono corretti?». In classi rare, precision può essere bassa anche con una buona sensibilità.</div>
 <div class="example"><h4>Esempio</h4><p>Con TP=40, FN=10, FP=20 e TN=130: recall = 40/50 = 0.80; FPR = 20/150 ≈ 0.133; specificità ≈ 0.867; precision = 40/60 ≈ 0.667.</p></div>
 </section>
 
 <section class="card" id="s9"><h2>9. Procedura pratica e trappole d'esame</h2>
-<h3>Procedura per gli esercizi di Bayes</h3><ol><li>Definisci chiaramente le classi e l'osservazione.</li><li>Scrivi le prior \\(p(C_k)\\).</li><li>Scrivi le likelihood \\(p(x|C_k)\\), controllando il verso del condizionamento.</li><li>Calcola l'evidence sommando i contributi di tutte le classi.</li><li>Calcola i posterior e verifica che sommino a 1.</li><li>Se la richiesta è classificare con loss 0–1, applica MAP.</li><li>Se sono forniti costi, costruisci i rischi condizionati e scegli quello minore.</li><li>Se si chiede una soglia, deriva il confronto prima di inserire i numeri.</li></ol>
-<h3>Errori da evitare</h3><ul><li>Confondere \\(p(C|x)\\) con \\(p(x|C)\\).</li><li>Dimenticare la prior quando si applica MAP.</li><li>Eliminare il denominatore in Bayes quando serve il valore numerico del posterior (si può eliminare solo nell'argmax).</li><li>Usare la soglia 0.5 anche quando i costi sono asimmetrici.</li><li>Confondere la probabilità di un test positivo dato che si è malati con la probabilità di essere malati dato un test positivo.</li><li>Chiamare «probabilità» una densità continua senza specificare l'intervallo.</li><li>Interpretare AUC come una soglia o come una misura che incorpora automaticamente i costi.</li></ul>
+<h3>Procedura per gli esercizi di Bayes</h3><ol><li>Definisci chiaramente le classi e l'osservazione.</li><li>Scrivi le prior \(p(C_k)\).</li><li>Scrivi le likelihood \(p(x|C_k)\), controllando il verso del condizionamento.</li><li>Calcola l'evidence sommando i contributi di tutte le classi.</li><li>Calcola i posterior e verifica che sommino a 1.</li><li>Se la richiesta è classificare con loss 0–1, applica MAP.</li><li>Se sono forniti costi, costruisci i rischi condizionati e scegli quello minore.</li><li>Se si chiede una soglia, deriva il confronto prima di inserire i numeri.</li></ol>
+<h3>Errori da evitare</h3><ul><li>Confondere \(p(C|x)\) con \(p(x|C)\).</li><li>Dimenticare la prior quando si applica MAP.</li><li>Eliminare il denominatore in Bayes quando serve il valore numerico del posterior (si può eliminare solo nell'argmax).</li><li>Usare la soglia 0.5 anche quando i costi sono asimmetrici.</li><li>Confondere la probabilità di un test positivo dato che si è malati con la probabilità di essere malati dato un test positivo.</li><li>Chiamare «probabilità» una densità continua senza specificare l'intervallo.</li><li>Interpretare AUC come una soglia o come una misura che incorpora automaticamente i costi.</li></ul>
 </section>
 
 <section class="card" id="ex"><h2>10. Esercizi svolti e autonomi</h2>
