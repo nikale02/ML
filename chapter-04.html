@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capitolo 4 · Probability Density Estimation II | ML Academy</title>
+<style>
+:root{--bg:#08111f;--panel:#111e31;--panel2:#0b192a;--line:#2b405e;--txt:#edf4ff;--muted:#a9bad2;--blue:#8db8ff;--cyan:#6de0d0;--gold:#f2cb78;--green:#8ce0ad;--red:#ff9c9c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.8 system-ui,sans-serif}.wrap{max-width:1120px;margin:auto;padding:24px 20px 90px}.hero,.card{background:var(--panel);border:1px solid var(--line);border-radius:16px}.hero{padding:28px;background:linear-gradient(130deg,#172e4d,#101b2c)}.card{padding:22px;margin:18px 0}.tag{color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}h1{font-size:clamp(30px,5vw,48px);line-height:1.13;margin:8px 0}h2{font-size:27px;color:var(--blue);margin:8px 0 14px}h3{font-size:21px;color:var(--cyan);margin:28px 0 8px}h4{color:var(--gold);margin:8px 0}p{margin:10px 0}.muted,.small{color:var(--muted)}.small{font-size:13px}.formula{background:#07101d;border:1px solid #304663;border-radius:12px;padding:14px 17px;margin:14px 0;overflow-x:auto}.formula mjx-container[display=true]{overflow-x:auto;overflow-y:hidden}.definition,.warning,.intuition{padding:13px 16px;margin:14px 0;border-radius:0 10px 10px 0;background:#10253a;border-left:3px solid var(--cyan)}.warning{border-left-color:var(--gold);background:#292519}.example{border:1px solid #40516b;background:#0d1929;border-radius:12px;padding:16px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.grid .card{margin:0}table{width:100%;border-collapse:collapse;margin:14px 0}td,th{border:1px solid var(--line);padding:9px;text-align:left}th{color:var(--cyan)}button{background:#24466e;color:white;border:1px solid #52749d;border-radius:9px;padding:9px 14px;cursor:pointer;font-weight:650}button:hover{background:#315c8d}input[type=range]{width:100%;accent-color:var(--cyan)}.answer{display:none;padding:13px;margin-top:10px;background:#132a3c;border-radius:9px;border-left:3px solid var(--green)}.answer.show{display:block}.quiz label{display:block;padding:7px}.good{color:var(--green)}.bad{color:var(--red)}canvas{width:100%;height:280px;background:#07101d;border:1px solid var(--line);border-radius:10px}.toc{display:flex;flex-wrap:wrap;gap:8px}.toc a{color:#c5d6ef;text-decoration:none;background:#172b45;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px}.toc a:hover{background:#24466e}.check{padding:7px 0;border-bottom:1px solid var(--line)}.check input{margin-right:9px}@media(max-width:700px){.grid{grid-template-columns:1fr}.wrap{padding:14px 12px 60px}}
+
+.formula{font-size:1.04rem;line-height:1.85}
+.formula mjx-container[display=true]{max-width:100%;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+mjx-container{color:var(--txt)}
+.interactive{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:17px;margin:16px 0}
+.range-row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;margin:10px 0}
+.range-row input{width:100%;accent-color:var(--cyan)}
+.value{min-width:76px;text-align:right;color:var(--gold);font-weight:700}
+.step{padding:12px 15px;margin:10px 0;background:#0d1929;border-left:3px solid var(--blue);border-radius:0 9px 9px 0}
+@media(max-width:700px){.formula{font-size:1rem;padding:11px 8px}.range-row{grid-template-columns:1fr}.value{text-align:left}}
+</style>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],packages:{'[+]':['ams']},tags:'ams'},chtml:{scale:1.05}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body><div class="wrap">
+<a href="index.html" style="color:var(--blue)">← ML Academy</a> · <a href="lessons.html" style="color:var(--cyan)">Indice delle lezioni</a> · <a href="chapter-03.html" style="color:var(--cyan)">Capitolo 3 ↗</a>
+<header class="hero">
+<div class="tag">Lecture 04 · Capitolo di studio approfondito</div>
+<h1>Probability Density Estimation II</h1>
+<p>Nella lezione precedente abbiamo assunto che i dati seguissero una distribuzione gaussiana e abbiamo stimato i suoi parametri. Ma cosa succede se non conosciamo la forma della distribuzione, oppure se i dati hanno più picchi, asimmetrie o strutture complesse?</p>
+<p>In questo capitolo studiamo tre metodi non parametrici: <b>istogrammi</b>, <b>Kernel Density Estimation (KDE)</b> e <b>k-nearest-neighbour density estimation</b>.</p>
+<p><b>Obiettivo:</b> capire come questi metodi costruiscono una densità dai dati, quali parametri controllano la stima, come si sceglie la loro complessità e perché l'alta dimensionalità crea difficoltà.</p>
+<p class="small">Tempo suggerito: 2–3 sessioni. Prima capisci l'intuizione geometrica, poi rifai gli esempi e le formule senza guardare.</p>
+</header>
+
+<section class="card"><h2>Indice del capitolo</h2><div class="toc">
+<a href="#sec1">1. Perché metodi non parametrici?</a><a href="#sec2">2. Istogrammi</a><a href="#sec3">3. Bin width e scelte</a><a href="#sec4">4. KDE</a><a href="#sec5">5. Kernel</a><a href="#sec6">6. Bandwidth</a><a href="#sec7">7. Derivazione del fattore hᵈ</a><a href="#sec8">8. Scelta di h</a><a href="#sec9">9. k-NN density</a><a href="#sec10">10. Bias-varianza</a><a href="#sec11">11. Curse of dimensionality</a><a href="#sec12">12. Confronto dei metodi</a><a href="#exercises">Esercizi</a><a href="#quiz">Quiz</a><a href="#check">Checklist</a>
+</div></section>
+
+<section class="card" id="sec1"><div class="tag">1 · Punto di partenza</div><h2>Perché servono metodi non parametrici?</h2>
+<p>Nel Capitolo 3 abbiamo usato una gaussiana. Era una scelta comoda: per descriverla bastavano media e varianza. Però una gaussiana è sempre una campana simmetrica e unimodale. Non può rappresentare bene qualsiasi distribuzione.</p>
+<p>Immagina i tempi di percorrenza casa-lavoro di una città: potresti avere un gruppo di persone che viaggia in bicicletta e un altro che usa l'auto. La distribuzione potrebbe avere due picchi. Una singola gaussiana potrebbe nascondere questa struttura.</p>
+<div class="definition"><b>Metodo parametrico:</b> scegliamo prima una famiglia di distribuzioni e stimiamo un numero finito di parametri.<br><b>Metodo non parametrico:</b> non imponiamo una forma globale così rigida; la stima viene costruita direttamente dalla distribuzione dei dati osservati.</div>
+<p>“Non parametrico” non significa che il metodo non abbia parametri. Istogrammi, KDE e k-NN hanno iperparametri come larghezza dei bin, bandwidth \(h\) o numero di vicini \(k\). Significa che non assumiamo una forma parametrica fissa come una singola gaussiana.</p>
+</section>
+
+<section class="card" id="sec2"><div class="tag">2 · Primo metodo</div><h2>Istogrammi: contare e dividere per il volume</h2>
+<p>L'istogramma è il modo più diretto per stimare una densità. Dividiamo lo spazio in intervalli, chiamati <b>bin</b>, contiamo quanti dati cadono in ciascun intervallo e trasformiamo il conteggio in densità.</p>
+<p>Supponiamo che un bin \(B\) abbia volume \(V\) e contenga \(n_B\) osservazioni su un totale di \(N\). La frazione di dati che cade nel bin è:</p>
+<div class="formula">\[\frac{n_B}{N}\]</div>
+<p>Questa è la massa di probabilità stimata del bin. Per ottenere una densità, dobbiamo dividerla per il volume:</p>
+<div class="formula">\[\boxed{\hat p(x)=\frac{n_B}{N\,V}\qquad x\in B}\]</div>
+<p>La stima è costante all'interno di ogni bin. Passando da un bin all'altro, può cambiare bruscamente.</p>
+<h3>Perché dividiamo per il volume?</h3>
+<p>Perché la densità è probabilità per unità di volume. Se un intervallo largo 2 contiene il 20% dei dati, la densità è 0.20/2 = 0.10. Se lo stesso 20% fosse concentrato in un intervallo largo 1, la densità sarebbe 0.20.</p>
+<div class="example"><h4>Esempio svolto</h4><p>Abbiamo \(N=100\) osservazioni. Un intervallo di ampiezza \(V=2\) ne contiene \(n_B=20\).</p>
+<div class="formula">\[\hat p(x)=\frac{20}{100\cdot2}=0.1\]</div>
+<p>La probabilità stimata che un'osservazione cada in quell'intervallo è densità per ampiezza:</p>
+<div class="formula">\[\hat P(X\in B)=0.1\cdot2=0.2\]</div>
+<p>Quindi il 20% dei dati cade nel bin, coerentemente con il conteggio iniziale.</p></div>
+<h3>La normalizzazione</h3>
+<p>La somma delle aree dei rettangoli dell'istogramma deve essere 1. Per ogni bin, altezza per larghezza restituisce \(n_B/N\). Sommando tutti i bin otteniamo:</p>
+<div class="formula">\[\sum_B \hat p_B V_B=\sum_B\frac{n_B}{N}=1\]</div>
+</section>
+
+<section class="card" id="sec3"><div class="tag">3 · Scelta della risoluzione</div><h2>La larghezza dei bin: troppo stretti o troppo larghi?</h2>
+<p>La scelta più importante dell'istogramma è la larghezza dei bin. Se i bin sono molto stretti, ogni conteggio dipende da pochi dati e l'istogramma diventa irregolare. Se sono molto larghi, dettagli importanti vengono cancellati.</p>
+<ul><li><b>Bin stretti:</b> più dettaglio, ma stima più rumorosa e sensibile al campione.</li><li><b>Bin larghi:</b> stima più liscia e stabile, ma può nascondere picchi e variazioni locali.</li></ul>
+<div class="interactive"><h4>Esperimento: cambia la larghezza dei bin</h4><p>Osserva lo stesso insieme di dati rappresentato con intervalli diversi.</p>
+<div class="range-row"><label for="binWidth">Larghezza del bin</label><span class="value" id="binVal">0.50</span></div><input id="binWidth" type="range" min="15" max="120" value="50">
+<canvas id="histChart" width="900" height="330"></canvas>
+<p id="histExplain" class="small">Una risoluzione intermedia.</p></div>
+<p>Un altro dettaglio è l'origine dei bin: anche mantenendo la stessa larghezza, spostare i confini può cambiare l'aspetto dell'istogramma. È un limite della discretizzazione.</p>
+<div class="warning"><b>Da ricordare:</b> l'istogramma è facile da interpretare, ma la sua forma dipende sia dalla larghezza sia dalla posizione dei bin. Non confondere i rettangoli dell'istogramma con una vera distribuzione continua liscia.</div>
+</section>
+
+<section class="card" id="sec4"><div class="tag">4 · Kernel Density Estimation</div><h2>KDE: una piccola curva attorno a ogni dato</h2>
+<p>La Kernel Density Estimation evita di assegnare ogni osservazione a un unico bin. Invece, colloca attorno a ogni punto una piccola funzione liscia, chiamata <b>kernel</b>. La densità finale è la somma dei contributi di tutti i punti.</p>
+<p>In una dimensione, la formula generale è:</p>
+<div class="formula">\[\boxed{\hat p_h(x)=\frac{1}{N h}\sum_{n=1}^{N}K\left(\frac{x-x_n}{h}\right)}\]</div>
+<p>In \(d\) dimensioni:</p>
+<div class="formula">\[\boxed{\hat p_h(\mathbf{x})=\frac{1}{N h^d}\sum_{n=1}^{N}K\left(\frac{\mathbf{x}-\mathbf{x}_n}{h}\right)}\]</div>
+<table><tr><th>Simbolo</th><th>Significato</th></tr>
+<tr><td>\(N\)</td><td>Numero totale di osservazioni.</td></tr>
+<tr><td>\(\mathbf{x}\)</td><td>Punto in cui vogliamo stimare la densità.</td></tr>
+<tr><td>\(\mathbf{x}_n\)</td><td>n-esima osservazione del dataset.</td></tr>
+<tr><td>\(K(\cdot)\)</td><td>Kernel: funzione che assegna un contributo in base alla distanza dal dato.</td></tr>
+<tr><td>\(h\)</td><td>Bandwidth: controlla la larghezza del kernel.</td></tr>
+<tr><td>\(d\)</td><td>Numero di dimensioni delle osservazioni.</td></tr></table>
+<p>Ogni osservazione contribuisce maggiormente nelle sue vicinanze. Lontano dai dati, il contributo diminuisce. Sommando tutti i contributi otteniamo una curva che segue la struttura del campione.</p>
+<div class="interactive"><h4>Esperimento KDE: cambia il bandwidth</h4><p>Il dataset illustrativo contiene due gruppi di punti. Modifica \(h\) e osserva se i due picchi rimangono separati oppure si fondono.</p>
+<div class="range-row"><label for="bandwidth">Bandwidth \(h\)</label><span class="value" id="bandVal">0.35</span></div><input id="bandwidth" type="range" min="10" max="120" value="35">
+<canvas id="kdeChart" width="900" height="330"></canvas>
+<p id="bandExplain" class="small">Bandwidth intermedio: si distinguono le strutture principali senza eccessivo rumore.</p></div>
+</section>
+
+<section class="card" id="sec5"><div class="tag">5 · La funzione kernel</div><h2>Che cosa fa esattamente un kernel?</h2>
+<p>Il kernel è una funzione non negativa e normalizzata. Riceve una distanza riscalata e restituisce il peso del contributo di un'osservazione. I punti vicini ricevono un peso maggiore; quelli lontani ricevono un peso minore o nullo.</p>
+<p>Due esempi comuni in una dimensione sono il kernel gaussiano e quello uniforme.</p>
+<h3>Kernel gaussiano</h3>
+<div class="formula">\[K_G(u)=\frac{1}{\sqrt{2\pi}}\exp\left(-\frac{u^2}{2}\right)\]</div>
+<p>È una campana: ogni osservazione influenza anche punti lontani, ma con un contributo che diminuisce rapidamente.</p>
+<h3>Kernel uniforme</h3>
+<div class="formula">\[K_U(u)=\frac{1}{2}\,\mathbf{1}_{|u|\leq1}\]</div>
+<p>Il contributo è costante all'interno di una finestra e zero all'esterno. La funzione indicatrice \(\mathbf{1}_{|u|\leq1}\) vale 1 se \(|u|\leq1\), altrimenti 0.</p>
+<h3>Kernel Epanechnikov</h3>
+<div class="formula">\[K_E(u)=\frac{3}{4}(1-u^2)\,\mathbf{1}_{|u|\leq1}\]</div>
+<p>Il peso è massimo al centro e diminuisce fino a zero ai bordi della finestra.</p>
+<p>Perché il kernel deve essere normalizzato? Perché ogni singolo contributo deve avere massa totale pari a 1 prima di essere mediato sugli \(N\) punti. In questo modo anche la KDE complessiva integra a 1.</p>
+<div class="warning"><b>Attenzione al nome:</b> il kernel della KDE è una funzione usata per stimare densità. Il kernel trick delle SVM è un concetto diverso: una funzione che rappresenta prodotti scalari in uno spazio di feature. Il nome è lo stesso, ma il ruolo matematico non è lo stesso.</div>
+</section>
+
+<section class="card" id="sec6"><div class="tag">6 · Iperparametro cruciale</div><h2>Bandwidth: il compromesso tra dettaglio e regolarità</h2>
+<p>Il bandwidth \(h\) controlla quanto è larga la piccola curva associata a ogni osservazione. È il parametro che più influenza la forma della KDE.</p>
+<ul><li><b>\(h\) piccolo:</b> ogni punto produce una curva stretta. La stima segue molto da vicino i dati, ma può diventare frastagliata e inseguire il rumore.</li><li><b>\(h\) grande:</b> ogni punto produce una curva larga. La stima diventa liscia, ma può cancellare picchi distinti e dettagli reali.</li></ul>
+<div class="definition"><b>Under-smoothing:</b> bandwidth troppo piccolo, con una stima eccessivamente irregolare.<br><b>Over-smoothing:</b> bandwidth troppo grande, con una stima troppo liscia che perde struttura.</div>
+<p>Questa è una versione del compromesso bias-varianza: con \(h\) piccolo il bias tende a essere basso ma la varianza alta; con \(h\) grande il bias tende a crescere e la varianza a diminuire.</p>
+<div class="formula">\[\operatorname{MSE}(\hat p_h(x))=\operatorname{Bias}(\hat p_h(x))^2+\operatorname{Var}(\hat p_h(x))\]</div>
+<p>La formula è riferita all'errore quadratico medio in un punto. Per valutare una stima sull'intero spazio si può considerare l'integrated mean squared error, che integra questo errore rispetto a \(x\).</p>
+</section>
+
+<section class="card" id="sec7"><div class="tag">7 · Da dove arriva la formula?</div><h2>Perché nella KDE compare \(h^d\)?</h2>
+<p>Il fattore \(h^d\) non è un trucco: serve a mantenere la massa totale della densità uguale a 1 quando allarghiamo o restringiamo il kernel.</p>
+<p>Partiamo dal contributo di una singola osservazione in \(d\) dimensioni:</p>
+<div class="formula">\[K_h(\mathbf{x}-\mathbf{x}_n)=\frac{1}{h^d}K\left(\frac{\mathbf{x}-\mathbf{x}_n}{h}\right)\]</div>
+<div class="step"><b>Passaggio 1 — Calcoliamo l'integrale.</b><p>Vogliamo che il kernel riscalato abbia integrale uguale a 1:</p>
+<div class="formula">\[\int_{\mathbb R^d}\frac{1}{h^d}K\left(\frac{\mathbf{x}-\mathbf{x}_n}{h}\right)d\mathbf{x}\]</div></div>
+<div class="step"><b>Passaggio 2 — Facciamo un cambio di variabile.</b><p>Poniamo \(\mathbf{u}=(\mathbf{x}-\mathbf{x}_n)/h\). Quindi \(\mathbf{x}=\mathbf{x}_n+h\mathbf{u}\). In \(d\) dimensioni, l'elemento di volume cambia secondo \(d\mathbf{x}=h^d d\mathbf{u}\).</p>
+<div class="formula">\[\int_{\mathbb R^d}\frac{1}{h^d}K(\mathbf{u})h^d\,d\mathbf{u}\]</div></div>
+<div class="step"><b>Passaggio 3 — Semplifichiamo.</b><p>I fattori \(h^d\) si cancellano:</p>
+<div class="formula">\[\int_{\mathbb R^d}K(\mathbf{u})\,d\mathbf{u}=1\]</div></div>
+<p>Il kernel resta normalizzato per qualsiasi bandwidth positivo. Facendo la media dei \(N\) kernel, anche la KDE complessiva integra a 1.</p>
+<div class="example"><h4>Intuizione geometrica</h4><p>Se allarghiamo un kernel in una dimensione di un fattore 2, la sua larghezza raddoppia e la sua altezza deve dimezzarsi per conservare l'area. In due dimensioni, il volume si moltiplica per \(2^2=4\), quindi l'altezza deve diventare un quarto. In \(d\) dimensioni compare proprio il fattore \(2^d\).</p></div>
+</section>
+
+<section class="card" id="sec8"><div class="tag">8 · Scelta pratica</div><h2>Come scegliere il bandwidth?</h2>
+<p>Non esiste un valore di \(h\) che funzioni bene per ogni dataset. Una scelta troppo piccola o troppo grande può compromettere la stima. Il bandwidth può essere selezionato con metodi automatici, tra cui cross-validation e regole plug-in.</p>
+<h3>Cross-validation</h3>
+<p>Un'idea è valutare quanto bene la densità stimata assegna probabilità ai dati lasciati fuori dal training. Nella leave-one-out likelihood, per ogni osservazione \(x_i\) stimiamo la densità usando tutti i punti tranne \(x_i\), e valutiamo la densità nel punto escluso:</p>
+<div class="formula">\[\operatorname{CV}(h)=\sum_{i=1}^{N}\log\hat p_{-i,h}(x_i)\]</div>
+<p>Si sceglie il bandwidth che massimizza questo punteggio. Il simbolo \(-i\) indica che l'osservazione \(i\) è esclusa dalla stima usata per valutarla.</p>
+<h3>Regole plug-in</h3>
+<p>Le regole plug-in usano stime di quantità come la dispersione dei dati e la forma della distribuzione per ottenere un bandwidth iniziale. Sono veloci e pratiche, ma dipendono dalle ipotesi e dalla situazione.</p>
+<div class="warning"><b>In pratica:</b> visualizza la KDE con più bandwidth plausibili e verifica che le strutture importanti non siano artefatti di una singola scelta. Se devi selezionare \(h\) per un compito predittivo o di valutazione, la scelta va fatta senza usare il test set finale.</div>
+</section>
+
+<section class="card" id="sec9"><div class="tag">9 · Un approccio adattivo</div><h2>k-nearest-neighbour density estimation</h2>
+<p>La KDE fissa la larghezza \(h\) del kernel. Il metodo k-NN fa una scelta diversa: fissa il numero di vicini \(k\) e lascia variare il volume necessario a contenerli.</p>
+<p>Per un punto \(\mathbf{x}\), immaginiamo di allargare una regione attorno a esso finché contiene i suoi \(k\) vicini più prossimi. Chiamiamo \(V_k(\mathbf{x})\) il volume di questa regione. La densità viene stimata approssimativamente come:</p>
+<div class="formula">\[\boxed{\hat p(\mathbf{x})\approx\frac{k}{N\,V_k(\mathbf{x})}}\]</div>
+<p>In una regione molto densa, bastano pochi centimetri (o una piccola distanza) per includere \(k\) punti: il volume è piccolo e la densità stimata è alta. In una regione rarefatta bisogna allargare molto la regione: il volume è grande e la densità stimata è bassa.</p>
+<div class="example"><h4>Esempio numerico</h4><p>Abbiamo \(N=200\) dati e scegliamo \(k=10\). Se il volume che contiene i dieci vicini è \(V_k=0.5\):</p>
+<div class="formula">\[\hat p(\mathbf{x})\approx\frac{10}{200\cdot0.5}=0.1\]</div>
+<p>Se in un altro punto il volume necessario è \(0.1\):</p>
+<div class="formula">\[\hat p(\mathbf{x})\approx\frac{10}{200\cdot0.1}=0.5\]</div>
+<p>La seconda regione è stimata cinque volte più densa.</p></div>
+<p>Il volume deve essere quello della regione geometrica scelta. In una dimensione può essere la lunghezza dell'intervallo; in due dimensioni l'area di una regione; in tre dimensioni il volume di una sfera o di un'altra forma.</p>
+<div class="warning"><b>Nota sulla convenzione:</b> la formula è una stima intuitiva/approssimata. Le versioni precise possono includere correzioni per il conteggio del punto-query e costanti geometriche legate alla forma della regione.</div>
+</section>
+
+<section class="card" id="sec10"><div class="tag">10 · Parametro k</div><h2>Che cosa succede se cambiamo k?</h2>
+<p>Anche k controlla il compromesso tra una stima locale e una stima più stabile.</p>
+<ul><li><b>k piccolo:</b> il volume è determinato da pochi punti. La stima reagisce molto alle variazioni locali ed è più rumorosa.</li><li><b>k grande:</b> servono regioni più ampie per includere i vicini. La stima diventa più stabile, ma può perdere dettagli locali.</li></ul>
+<p>La differenza rispetto alla KDE è importante:</p>
+<table><tr><th>Metodo</th><th>Che cosa fissiamo?</th><th>Che cosa si adatta?</th></tr>
+<tr><td>KDE</td><td>Bandwidth \(h\)</td><td>Numero di punti che contribuisce in modo significativo</td></tr>
+<tr><td>k-NN</td><td>Numero di vicini \(k\)</td><td>Volume necessario per contenerli</td></tr></table>
+<p>Per questo k-NN è un metodo a volume adattivo: usa regioni piccole nelle aree dense e regioni grandi in quelle poco popolate.</p>
+</section>
+
+<section class="card" id="sec11"><div class="tag">11 · Il problema delle molte feature</div><h2>Curse of dimensionality</h2>
+<p>Gli istogrammi, la KDE e k-NN funzionano costruendo regioni locali nello spazio. Ma quando il numero di dimensioni cresce, lo spazio diventa rapidamente enorme e i dati diventano radi.</p>
+<p>Per capire il problema, considera un ipercubo con lato 1. Se vogliamo dimezzare il lato della regione, il suo volume diventa:</p>
+<div class="formula">\[V=\left(\frac{1}{2}\right)^d=2^{-d}\]</div>
+<table><tr><th>Dimensioni \(d\)</th><th>Volume relativo con lato dimezzato</th></tr><tr><td>1</td><td>1/2 = 0.5</td></tr><tr><td>2</td><td>1/4 = 0.25</td></tr><tr><td>5</td><td>1/32 ≈ 0.03125</td></tr><tr><td>10</td><td>1/1024 ≈ 0.00098</td></tr><tr><td>20</td><td>1/1,048,576 ≈ 0.00000095</td></tr></table>
+<p>In alta dimensione, una regione piccola in ogni coordinata occupa una frazione minuscola del volume totale. Per trovare abbastanza vicini, dobbiamo allargare molto la regione oppure avere un numero enorme di osservazioni.</p>
+<div class="definition"><b>Curse of dimensionality</b> è il fenomeno per cui la sparsità dello spazio e il costo di descriverlo crescono rapidamente con il numero di dimensioni, rendendo più difficili stime e metodi basati su vicinanza locale.</div>
+<h3>Conseguenze pratiche</h3>
+<ul><li>Servono molti più dati per stimare bene una densità.</li><li>Le distanze tra punti possono diventare meno informative.</li><li>La KDE richiede di scegliere bandwidth in uno spazio molto più complesso.</li><li>k-NN può dover usare regioni enormi per trovare i vicini richiesti.</li></ul>
+<h3>Come affrontarla?</h3>
+<p>Possibili strategie sono selezionare le feature rilevanti, ridurre la dimensionalità, usare una rappresentazione più adatta e raccogliere più dati. La riduzione dimensionale deve però preservare l'informazione utile al problema.</p>
+</section>
+
+<section class="card" id="sec12"><div class="tag">12 · Riepilogo ragionato</div><h2>Quale metodo scegliere?</h2>
+<table><tr><th>Metodo</th><th>Idea</th><th>Vantaggio</th><th>Limite</th></tr>
+<tr><td>Istogramma</td><td>Conta i punti nei bin e divide per il volume.</td><td>Molto semplice e intuitivo.</td><td>Dipende dai confini e dalla larghezza dei bin; stima a gradini.</td></tr>
+<tr><td>KDE</td><td>Somma kernel centrati sulle osservazioni.</td><td>Stima liscia e flessibile.</td><td>La scelta di \(h\) è cruciale; costo e sparsità in alta dimensione.</td></tr>
+<tr><td>k-NN</td><td>Fissa k e misura il volume che contiene i vicini.</td><td>Adatta automaticamente la scala alla densità locale.</td><td>Dipende da k, dalla metrica e dalla dimensione.</td></tr></table>
+<p>Un metodo parametrico come la gaussiana è efficiente quando l'ipotesi di forma è ragionevole. I metodi non parametrici sono più flessibili, ma richiedono scelte di risoluzione e molti dati, soprattutto in alta dimensione.</p>
+<div class="definition"><b>Messaggio centrale:</b> ogni stima di densità deve bilanciare dettaglio e stabilità. Nell'istogramma scegliamo la larghezza dei bin, nella KDE il bandwidth \(h\), nel k-NN il numero di vicini \(k\).</div>
+</section>
+
+<section class="card" id="exercises"><div class="tag">Allenamento</div><h2>Esercizi svolti e proposti</h2>
+<h3>Esercizio 1 — Istogramma</h3><p>Un bin di ampiezza 4 contiene 30 osservazioni su un dataset di 200. Calcola la densità stimata e la probabilità stimata del bin.</p><button onclick="toggleAnswer('a1')">Mostra soluzione</button><div class="answer" id="a1">Densità = 30/(200·4) = 0.0375. Probabilità del bin = 0.0375·4 = 0.15, cioè il 15%.</div>
+<h3>Esercizio 2 — Effetto del bandwidth</h3><p>La KDE presenta molti picchi stretti e irregolari. Quale modifica proveresti per prima?</p><button onclick="toggleAnswer('a2')">Mostra soluzione</button><div class="answer" id="a2">Proverei ad aumentare h. Kernel più larghi rendono la stima più liscia. Attenzione a non aumentarlo troppo, altrimenti picchi realmente distinti potrebbero fondersi.</div>
+<h3>Esercizio 3 — Fattore dimensionale</h3><p>In 5 dimensioni, se h viene moltiplicato per 2, di quanto cambia il fattore \(h^{-d}\)?</p><button onclick="toggleAnswer('a3')">Mostra soluzione</button><div class="answer" id="a3">Diventa 2⁻⁵ volte il valore precedente, cioè 1/32. Il volume associato al bandwidth cresce di un fattore 32.</div>
+<h3>Esercizio 4 — k-NN</h3><p>Con \(N=100\) e \(k=5\), il volume che contiene i vicini è 0.25. Calcola la densità approssimata.</p><button onclick="toggleAnswer('a4')">Mostra soluzione</button><div class="answer" id="a4">p̂(x) ≈ 5/(100·0.25) = 5/25 = 0.2.</div>
+<h3>Esercizio 5 — Curse of dimensionality</h3><p>Perché un metodo basato sui vicini può diventare poco efficace con molte feature?</p><button onclick="toggleAnswer('a5')">Mostra soluzione</button><div class="answer" id="a5">Lo spazio cresce rapidamente e i dati diventano radi. Per trovare k vicini occorre allargare molto il volume, che può includere punti non più realmente locali. Le distanze diventano inoltre meno discriminanti.</div>
+</section>
+
+<section class="card quiz" id="quiz"><div class="tag">Autoverifica</div><h2>Quiz di comprensione</h2>
+<div class="q" data-a="b" data-e="La densità è massa di probabilità divisa per volume: n_B/(N·V)."><p><b>1.</b> Un bin contiene \(n_B\) punti su \(N\) e ha volume \(V\). Qual è la densità stimata?</p><label><input type="radio" name="q1" value="a"> \(n_B/N\)</label><label><input type="radio" name="q1" value="b"> \(n_B/(NV)\)</label><label><input type="radio" name="q1" value="c"> \(NV/n_B\)</label></div>
+<div class="q" data-a="a" data-e="Un bandwidth troppo grande produce una stima molto liscia e può cancellare dettagli reali."><p><b>2.</b> Che cosa può succedere se il bandwidth della KDE è troppo grande?</p><label><input type="radio" name="q2" value="a"> Picchi distinti possono fondersi</label><label><input type="radio" name="q2" value="b"> Ogni punto produce un picco sempre più stretto</label><label><input type="radio" name="q2" value="c"> La densità non integra più a 1</label></div>
+<div class="q" data-a="c" data-e="Il fattore h⁻ᵈ compensa il cambiamento di volume quando il kernel viene riscalato in d dimensioni."><p><b>3.</b> Perché nella KDE compare \(h^{-d}\)?</p><label><input type="radio" name="q3" value="a"> Per aumentare il numero di osservazioni</label><label><input type="radio" name="q3" value="b"> Per rendere il kernel negativo</label><label><input type="radio" name="q3" value="c"> Per mantenere l'integrale del kernel uguale a 1</label></div>
+<div class="q" data-a="b" data-e="k-NN fissa k e lascia adattare il volume necessario a contenerli."><p><b>4.</b> Nel metodo k-NN per densità, che cosa viene fissato?</p><label><input type="radio" name="q4" value="a"> Il volume della regione</label><label><input type="radio" name="q4" value="b"> Il numero di vicini k</label><label><input type="radio" name="q4" value="c"> Il bandwidth h</label></div>
+<div class="q" data-a="a" data-e="Con più dimensioni, lo spazio diventa rapidamente più grande e i dati più radi."><p><b>5.</b> Qual è il problema centrale della curse of dimensionality?</p><label><input type="radio" name="q5" value="a"> La sparsità dello spazio e la crescita rapida del volume</label><label><input type="radio" name="q5" value="b"> Il numero di dati diventa automaticamente zero</label><label><input type="radio" name="q5" value="c"> La densità diventa sempre negativa</label></div>
+<button onclick="gradeQuiz()">Correggi il quiz</button><div class="answer" id="quizResult"></div>
+</section>
+
+<section class="card" id="check"><div class="tag">Prima di andare avanti</div><h2>Checklist: sai davvero il Capitolo 4?</h2>
+<div id="checklist">
+<label class="check"><input type="checkbox"> So spiegare la differenza tra metodi parametrici e non parametrici.</label>
+<label class="check"><input type="checkbox"> So derivare la densità di un istogramma dal conteggio e dal volume.</label>
+<label class="check"><input type="checkbox"> So spiegare cosa succede con bin troppo stretti o troppo larghi.</label>
+<label class="check"><input type="checkbox"> So interpretare ogni termine della formula KDE.</label>
+<label class="check"><input type="checkbox"> So distinguere kernel gaussiano, uniforme ed Epanechnikov.</label>
+<label class="check"><input type="checkbox"> So spiegare under-smoothing e over-smoothing.</label>
+<label class="check"><input type="checkbox"> So derivare il fattore \(h^d\) con il cambio di variabile.</label>
+<label class="check"><input type="checkbox"> So spiegare come si può scegliere il bandwidth.</label>
+<label class="check"><input type="checkbox"> So calcolare una densità approssimata con k-NN.</label>
+<label class="check"><input type="checkbox"> So spiegare la curse of dimensionality e le sue conseguenze.</label>
+</div><p class="small" id="checkCount">0/10 obiettivi spuntati.</p>
+</section>
+<footer class="small" style="text-align:center;padding:20px">ML Academy · Lecture 04 · Materiale di studio integrativo. Verifica sempre definizioni e notazione con le slide e le esercitazioni ufficiali.</footer>
+</div>
+<script>
+function toggleAnswer(id){document.getElementById(id).classList.toggle('show')}
+function gradeQuiz(){const qs=[...document.querySelectorAll('#quiz .q')];let score=0,html='';qs.forEach((q,i)=>{const v=q.querySelector('input:checked')?.value;const ok=v===q.dataset.a;if(ok)score++;html+='<p><b>'+(i+1)+'. '+(ok?'<span class="good">Corretto</span>':'<span class="bad">Da rivedere</span>')+'</b> — '+q.dataset.e+'</p>'});const box=document.getElementById('quizResult');box.innerHTML='<h3>Risultato: '+score+'/'+qs.length+'</h3>'+html;box.classList.add('show')}
+function drawHist(){const c=document.getElementById('histChart');if(!c)return;const ctx=c.getContext('2d'),w=c.width,h=c.height,bw=+document.getElementById('binWidth').value/100;document.getElementById('binVal').textContent=bw.toFixed(2);ctx.clearRect(0,0,w,h);const pts=[];let seed=17;function rand(){seed=(seed*9301+49297)%233280;return seed/233280}for(let i=0;i<130;i++){const group=rand()<.52?-1.35:1.25;let u=0,v=0;for(let j=0;j<6;j++){u+=rand();v+=rand()}pts.push(group+(u-3)*.42)}const min=-3,max=3,bins=Math.max(3,Math.round((max-min)/bw)),counts=Array(bins).fill(0);pts.forEach(x=>{const b=Math.floor((x-min)/(max-min)*bins);if(b>=0&&b<bins)counts[b]++});const maxc=Math.max(...counts,1);ctx.strokeStyle='#40516b';ctx.beginPath();ctx.moveTo(40,20);ctx.lineTo(40,h-35);ctx.lineTo(w-15,h-35);ctx.stroke();const cell=(w-60)/bins;counts.forEach((n,i)=>{const bh=n/maxc*(h-75);ctx.fillStyle='#6de0d0';ctx.fillRect(40+i*cell+1,h-35-bh,Math.max(1,cell-2),bh)});ctx.fillStyle='#a9bad2';ctx.font='14px system-ui';ctx.fillText('Conteggio per bin',45,18);ctx.fillText('Valore',w-65,h-10);const txt=bw<.3?'Bin molto stretti: molti dettagli ma conteggi instabili.':bw>.85?'Bin molto larghi: la struttura può essere nascosta.':'Risoluzione intermedia.';document.getElementById('histExplain').textContent=txt}
+function drawKDE(){const c=document.getElementById('kdeChart');if(!c)return;const ctx=c.getContext('2d'),w=c.width,h=c.height,b=+document.getElementById('bandwidth').value/100;document.getElementById('bandVal').textContent=b.toFixed(2);ctx.clearRect(0,0,w,h);const pts=[-1.85,-1.7,-1.55,-1.4,-1.3,-1.15,-.95,.85,1.05,1.15,1.3,1.42,1.58,1.72,1.9],xmin=-3,xmax=3;let maxY=0;const ys=[];for(let i=0;i<=500;i++){const x=xmin+(xmax-xmin)*i/500;let y=0;pts.forEach(p=>{const u=(x-p)/b;y+=Math.exp(-.5*u*u)/(Math.sqrt(2*Math.PI)*b)});y/=pts.length;ys.push(y);maxY=Math.max(maxY,y)}ctx.strokeStyle='#40516b';ctx.beginPath();ctx.moveTo(35,20);ctx.lineTo(35,h-35);ctx.lineTo(w-15,h-35);ctx.stroke();ctx.fillStyle='#f2cb78';pts.forEach(p=>{const X=35+(p-xmin)/(xmax-xmin)*(w-55);ctx.beginPath();ctx.arc(X,h-35,5,0,Math.PI*2);ctx.fill()});ctx.strokeStyle='#6de0d0';ctx.lineWidth=4;ctx.beginPath();ys.forEach((y,i)=>{const X=35+i/500*(w-55),Y=h-35-y/maxY*(h-75);if(i===0)ctx.moveTo(X,Y);else ctx.lineTo(X,Y)});ctx.stroke();const msg=b<.23?'h piccolo: picchi stretti e stima molto irregolare.':b>.8?'h grande: i due gruppi possono fondersi in un’unica curva.':'Bandwidth intermedio: si distinguono le strutture principali senza eccessivo rumore.';document.getElementById('bandExplain').textContent=msg}
+document.getElementById('binWidth').addEventListener('input',drawHist);document.getElementById('bandwidth').addEventListener('input',drawKDE);drawHist();drawKDE();
+document.querySelectorAll('#checklist input').forEach(x=>x.addEventListener('change',()=>{const n=document.querySelectorAll('#checklist input:checked').length;document.getElementById('checkCount').textContent=n+'/10 obiettivi spuntati.'}));
+</script></body></html>
