@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ML Academy · Manuale teorico completo</title>
+<style>
+:root{--bg:#09111f;--panel:#111d30;--line:#2b3e5b;--txt:#edf4ff;--muted:#a9bad2;--blue:#8db8ff;--cyan:#6de0d0;--gold:#f2cb78}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.72 system-ui, sans-serif}.wrap{max-width:1180px;margin:auto;padding:28px 22px 80px}.hero{padding:30px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(130deg,#172d4b,#101a2b)}h1{font-size:clamp(32px,5vw,52px);line-height:1.08;margin:8px 0}h2{font-size:27px;margin:32px 0 12px;color:var(--blue)}h3{font-size:19px;margin:22px 0 8px;color:var(--cyan)}p{margin:8px 0}.muted{color:var(--muted)}.layout{display:grid;grid-template-columns:255px 1fr;gap:22px;margin-top:24px}aside{position:sticky;top:15px;align-self:start;max-height:calc(100vh - 30px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px}aside a{display:block;color:#c5d6ef;text-decoration:none;padding:7px 9px;border-radius:8px;font-size:13px}aside a:hover{background:#203654}.chapter{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:25px;margin-bottom:22px}.formula{white-space:pre-wrap;overflow:auto;background:#07101d;border:1px solid #304663;border-radius:11px;padding:15px;color:#b9d6ff;font:14px/1.8 ui-monospace,monospace}.callout{border-left:3px solid var(--gold);background:#222a36;padding:13px 16px;margin:15px 0;border-radius:0 10px 10px 0}.step{padding:11px 14px;border:1px solid #2b405e;border-radius:10px;margin:9px 0;background:#0d1929}.tag{color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}.tocTitle{font-weight:800;color:var(--cyan);margin:5px 8px 10px}.back{display:inline-block;margin-bottom:18px;color:var(--blue)}table{border-collapse:collapse;width:100%;margin:12px 0}td,th{border:1px solid var(--line);padding:9px;text-align:left}th{color:var(--cyan)}@media(max-width:850px){.layout{grid-template-columns:1fr}aside{position:relative;max-height:none;display:grid;grid-template-columns:1fr 1fr}aside .tocTitle{grid-column:1/-1}}
+</style></head><body><div class="wrap"><a class="back" href="index.html">← Torna alla ML Academy</a><div class="hero"><div class="tag">Manuale teorico · integrazione alle 12 lecture RWTH</div><h1>Machine Learning<br>Teoria, dimostrazioni ed esercizi</h1><p class="muted">Un percorso di studio approfondito: intuizione, definizioni, formule commentate, derivazioni, procedure operative ed esercizi svolti. Le slide ufficiali restano la fonte primaria; questo manuale è materiale didattico integrativo, non una sostituzione delle dispense.</p><p><b>Metodo:</b> leggi la teoria, ricostruisci la derivazione senza guardare, rifai l'esercizio su carta e infine confronta con le slide e le exercise sheets.</p></div>
+<div class="layout"><aside><div class="tocTitle">INDICE · 12 MODULI</div>
+<a href="#m1">01 · Introduction</a><a href="#m2">02 · Bayes Decision Theory</a><a href="#m3">03 · Density Estimation I</a><a href="#m4">04 · Density Estimation II</a><a href="#m5">05 · GMM, K-Means, EM</a><a href="#m6">06 · Linear Discriminants</a><a href="#m7">07 · Linear Regression</a><a href="#m8">08 · Logistic Regression</a><a href="#m9">09 · Optimization & SVM I</a><a href="#m10">10 · SVM II</a><a href="#m11">11 · Neural Networks I</a><a href="#m12">12 · Neural Networks II</a></aside><main>
+<section class="chapter" id="m1"><div class="tag">Lecture 1</div><h2>1. Introduction to Machine Learning</h2>
+<h3>1.1 Che cosa significa apprendere dai dati</h3><p>Un problema di apprendimento può essere descritto da un insieme di esempi D={(xₙ,tₙ)} per n=1,…,N. xₙ è il vettore delle feature osservate, tₙ è il target. Il modello f(x;θ) è una famiglia di funzioni parametrizzata da θ. Il training sceglie i parametri in modo che le predizioni siano compatibili con gli esempi, ma l'obiettivo reale è la prestazione su esempi futuri provenienti dalla stessa popolazione.</p>
+<div class="formula">D = {(xₙ,tₙ)}ₙ₌₁ᴺ
+ŷₙ = f(xₙ; θ)
+θ* = argmin_θ (1/N) Σₙ L(f(xₙ;θ), tₙ)</div>
+<p><b>Simboli:</b> N è il numero di esempi; xₙ∈Rᵈ contiene d feature; tₙ è il target; θ raccoglie i parametri appresi; L è la loss per singolo esempio. La media rende l'obiettivo confrontabile al variare di N. A volte si usa la somma: il minimizzatore è lo stesso se N è costante.</p>
+<h3>1.2 Paradigmi e obiettivi</h3><p><b>Supervised learning:</b> ogni input ha un target. In classificazione t è una classe discreta; in regressione è una quantità continua. <b>Unsupervised learning:</b> si osservano gli input senza label e si cercano struttura, cluster o densità. <b>Reinforcement learning:</b> un agente interagisce con un ambiente e apprende una politica in base a ricompense. La distinzione fondamentale è quale feedback è disponibile.</p>
+<h3>1.3 Generalizzazione, overfitting e underfitting</h3><p>Training error misura l'adattamento ai dati usati per stimare θ. Generalization error è l'errore atteso su nuovi dati. Un modello troppo semplice ha bias elevato e underfitting; un modello troppo flessibile può adattarsi anche al rumore e avere alta varianza/overfitting. Validation serve a scegliere iperparametri e modelli; test va mantenuto separato fino alla valutazione finale.</p>
+<div class="callout"><b>Dimostrazione concettuale del data leakage:</b> se scegliamo il modello che ha il punteggio migliore su un insieme, quel punteggio diventa parte del processo di selezione. Il modello selezionato tende quindi ad apparire più performante su quell'insieme di quanto lo sarebbe su dati indipendenti. Il test non deve guidare le scelte.</div>
+<h3>1.4 Esercizio svolto</h3><div class="step"><b>Problema.</b> Un dataset contiene 1.000 email etichettate. Proponi uno split 70/15/15 e spiega l'uso dei tre sottoinsiemi.</div><div class="step"><b>Soluzione.</b> 700 email per stimare θ; 150 per scegliere, ad esempio, regolarizzazione o soglia; 150 per la stima finale. La divisione deve preservare, quando necessario, la distribuzione delle classi (stratificazione). Il test si usa una sola volta alla fine.</div>
+<h3>1.5 Domande d'esame</h3><ul><li>Distinguere parametri e iperparametri con esempi.</li><li>Spiegare perché training accuracy non misura la generalizzazione.</li><li>Descrivere underfitting, overfitting e il ruolo di validation/test.</li></ul></section>
+
+<section class="chapter" id="m2"><div class="tag">Lecture 2</div><h2>2. Bayes Decision Theory</h2>
+<h3>2.1 Probabilità, densità e regola di Bayes</h3><p>Per variabili discrete p(x) è una probabilità. Per variabili continue p(x) è una densità: p(x) può anche essere maggiore di 1; la probabilità di un intervallo è l'integrale della densità. Per una classe Cₖ, prior p(Cₖ) descrive la probabilità prima di osservare x; likelihood p(x|Cₖ) descrive quanto x è compatibile con Cₖ; posterior p(Cₖ|x) aggiorna la probabilità dopo aver osservato x.</p>
+<div class="formula">p(Cₖ|x) = p(x|Cₖ)p(Cₖ) / p(x)
+p(x) = Σⱼ p(x|Cⱼ)p(Cⱼ)
+Σₖ p(Cₖ|x) = 1</div>
+<h3>2.2 Derivazione della regola MAP</h3><div class="step">1. Vogliamo scegliere la classe con probabilità posteriore massima: C* = argmaxₖ p(Cₖ|x).</div><div class="step">2. Sostituiamo Bayes: argmaxₖ [p(x|Cₖ)p(Cₖ)/p(x)].</div><div class="step">3. p(x) è identico per tutte le classi, quindi non cambia l'argmax.</div><div class="formula">C* = argmaxₖ p(x|Cₖ)p(Cₖ)</div><p>Se tutte le prior sono uguali, MAP coincide con maximum likelihood classification: si sceglie la classe con likelihood maggiore. Non confondere MAP (massimizza il posterior sulle classi) con MLE (stima parametri massimizzando la likelihood).</p>
+<h3>2.3 Decisione a rischio minimo</h3><p>La classe più probabile non è sempre la decisione più conveniente. Se gli errori hanno costi diversi, definiamo L(αᵢ,Cⱼ), costo di scegliere azione αᵢ quando la classe vera è Cⱼ. Il rischio condizionato è il costo medio rispetto al posterior.</p><div class="formula">R(αᵢ|x) = Σⱼ L(αᵢ,Cⱼ)p(Cⱼ|x)
+α*(x) = argminᵢ R(αᵢ|x)</div>
+<h3>2.4 Esercizio numerico completo</h3><div class="step"><b>Dati.</b> p(C₁)=0.01; p(C₂)=0.99; p(+|C₁)=0.90; p(+|C₂)=0.05. Calcolare p(C₁|+).</div><div class="formula">p(+)=0.90·0.01 + 0.05·0.99 = 0.0585
+p(C₁|+) = 0.90·0.01 / 0.0585
+         = 0.009 / 0.0585 ≈ 0.1538</div><p>Il test positivo porta il posterior al 15.38%, non al 90%: il 90% è p(+|C₁), non p(C₁|+). Questo è il classico effetto della base rate.</p>
+<h3>2.5 Soglia con costi asimmetrici</h3><p>Con due classi e costo zero per decisioni corrette, indichiamo C_FP il costo del falso positivo e C_FN quello del falso negativo. Se scegliamo C₁, il rischio è C_FP·p(C₂|x); se scegliamo C₂, è C_FN·p(C₁|x). Scegli C₁ quando:</p><div class="formula">C_FP p(C₂|x) &lt; C_FN p(C₁|x)
+p(C₁|x) &gt; C_FP / (C_FP + C_FN)</div><p>Se un falso negativo è molto costoso, C_FN cresce e la soglia diminuisce: si classifica più facilmente come C₁.</p>
+<h3>2.6 Domande d'esame</h3><ul><li>Distinguere prior, likelihood, evidence e posterior.</li><li>Derivare MAP eliminando il termine evidence.</li><li>Derivare la soglia Bayesiana per costi asimmetrici.</li><li>Spiegare perché p(x) non è una probabilità puntuale nel caso continuo.</li></ul></section>
+
+<section class="chapter" id="m3"><div class="tag">Lecture 3</div><h2>3. Probability Density Estimation I · Gaussiane e MLE</h2>
+<h3>3.1 Modello parametrico</h3><p>Si assume che i dati provengano da una famiglia p(x|θ). Stimare la densità diventa stimare θ. La scelta della famiglia è un'assunzione modellistica: se la famiglia è errata, più dati non eliminano il model bias.</p>
+<h3>3.2 Gaussiana univariata e multivariata</h3><div class="formula">N(x|μ,σ²) = 1/√(2πσ²) · exp(−(x−μ)²/(2σ²))
+N(x|μ,Σ) = 1/[(2π)^(d/2)|Σ|^(1/2)]
+           · exp(−½(x−μ)ᵀΣ⁻¹(x−μ))</div><p>μ è il centro; σ² è la varianza; Σ è la matrice di covarianza. Gli elementi diagonali sono varianze; gli elementi fuori diagonale sono covarianze. La forma quadratica misura distanza di Mahalanobis. Gli insiemi a densità costante sono ellissi (o ellissoidi).</p>
+<h3>3.3 MLE: derivazione di media e varianza</h3><p>Per osservazioni indipendenti x₁,…,xₙ da una Gaussiana, la likelihood è il prodotto delle densità. È più comodo massimizzare il logaritmo.</p><div class="formula">ℓ(μ,σ²) = −N/2 log(2πσ²) − [1/(2σ²)]Σₙ(xₙ−μ)²
+∂ℓ/∂μ = (1/σ²)Σₙ(xₙ−μ) = 0
+⇒ μ_ML = (1/N)Σₙxₙ
+∂ℓ/∂σ² = −N/(2σ²) + Σₙ(xₙ−μ)²/[2(σ²)²] = 0
+⇒ σ²_ML = (1/N)Σₙ(xₙ−μ_ML)²</div><p>Nota: MLE usa N al denominatore; la varianza campionaria non distorta usa N−1. Sono stimatori diversi con obiettivi statistici diversi.</p>
+<h3>3.4 Esercizio svolto</h3><div class="step">Dati: 1, 2, 3, 4, 5. Media = 3. Scarti: −2,−1,0,1,2. Quadrati: 4,1,0,1,4. Somma = 10. Varianza MLE = 10/5 = 2; deviazione standard = √2.</div>
+<h3>3.5 Covarianza e interpretazione</h3><div class="formula">Σ_ML = (1/N) Σₙ (xₙ−μ)(xₙ−μ)ᵀ</div><p>La covarianza è simmetrica e semidefinita positiva. Se le feature sono fortemente correlate, le ellissi sono inclinate. Standardizzare le feature può essere importante per algoritmi sensibili alla scala.</p>
+<h3>3.6 Domande d'esame</h3><ul><li>Derivare μ_ML e σ²_ML partendo dalla log-likelihood.</li><li>Spiegare perché il log non cambia il punto di massimo.</li><li>Interpretare geometricamente Σ e la distanza di Mahalanobis.</li></ul></section>
+
+<section class="chapter" id="m4"><div class="tag">Lecture 4</div><h2>4. Probability Density Estimation II · Metodi non parametrici</h2>
+<h3>4.1 Istogramma come stima di densità</h3><p>Se un bin B ha volume V e contiene n_B osservazioni su N, una stima costante della densità nel bin è n_B/(N·V). Il fattore volume è essenziale: la somma delle masse di tutti i bin deve essere 1.</p>
+<h3>4.2 Kernel Density Estimation</h3><div class="formula">p̂_h(x) = 1/(N hᵈ) Σₙ K((x−xₙ)/h)</div><p>K è un kernel normalizzato; h è il bandwidth; d è la dimensionalità. Ogni dato colloca una piccola “collina” di densità e la stima è la somma delle colline. Il bandwidth controlla il compromesso bias-varianza: h piccolo produce dettagli e rumore; h grande produce una curva liscia ma può cancellare modalità.</p>
+<h3>4.3 Perché compare hᵈ</h3><p>Il kernel viene riscalato da u=(x−xₙ)/h. In d dimensioni, il cambio di variabile ha Jacobiano hᵈ. Il fattore 1/hᵈ mantiene l'integrale totale di ciascun kernel uguale a 1: senza di esso, cambiando h cambierebbe la massa totale.</p>
+<h3>4.4 k-nearest-neighbour density</h3><div class="formula">p̂(x) ≈ k / (N · V(x))</div><p>Si fissa il numero k di vicini e si lascia variare il volume necessario a contenerli. In una zona densa il volume è piccolo e la densità stimata è alta; in una zona rarefatta il volume cresce e la densità scende. La costante esatta dipende dalla convenzione sul conteggio del punto-query e dal volume geometrico.</p>
+<h3>4.5 Esercizio</h3><div class="step">Un intervallo di ampiezza 2 contiene 20 punti su N=100. Stima istogramma: 20/(100·2)=0.1. La probabilità stimata dell'intervallo è densità × ampiezza = 0.2.</div>
+<h3>4.6 Scelta del metodo</h3><p>Parametrico se una famiglia è plausibile e serve efficienza; KDE se si vuole flessibilità e si può scegliere h; k-NN se si vuole adattare localmente il volume. In alta dimensione tutti i metodi locali soffrono la sparsità: la distanza perde potere discriminante e servono molti più dati.</p>
+<h3>4.7 Domande d'esame</h3><ul><li>Spiegare l'effetto del bandwidth e disegnare sottosmoothing/sovrasmoothing.</li><li>Derivare il fattore hᵈ nella KDE.</li><li>Confrontare istogramma, KDE e k-NN.</li></ul></section>
+
+<section class="chapter" id="m5"><div class="tag">Lecture 5</div><h2>5. GMM, K-Means ed Expectation-Maximization</h2>
+<h3>5.1 Gaussian Mixture Model</h3><div class="formula">p(x) = Σₖ₌₁ᴷ πₖ N(x|μₖ,Σₖ)
+πₖ ≥ 0,   Σₖ πₖ = 1</div><p>Il modello genera prima una componente latente z secondo una distribuzione categorica π, poi genera x dalla Gaussiana scelta. La componente non è osservata: è una variabile latente.</p>
+<h3>5.2 Responsabilità: E-step</h3><div class="formula">rₙₖ = p(zₙ=k|xₙ)
+     = πₖ N(xₙ|μₖ,Σₖ) / Σⱼ πⱼ N(xₙ|μⱼ,Σⱼ)</div><p>Le responsabilità sono probabilità posteriori di appartenenza. Per ogni n, Σₖrₙₖ=1. Non sono etichette hard.</p>
+<h3>5.3 M-step</h3><div class="formula">Nₖ = Σₙ rₙₖ
+πₖ = Nₖ/N
+μₖ = (1/Nₖ)Σₙ rₙₖ xₙ
+Σₖ = (1/Nₖ)Σₙ rₙₖ(xₙ−μₖ)(xₙ−μₖ)ᵀ</div><p>Gli aggiornamenti sono medie pesate: un punto contribuisce maggiormente alle componenti per cui ha responsabilità alta.</p>
+<h3>5.4 Logica e proprietà di EM</h3><p>La likelihood osservata contiene log di una somma, difficile da massimizzare direttamente. EM introduce la distribuzione sulle variabili latenti. E-step calcola la distribuzione posteriore corrente; M-step massimizza il lower bound/aspettativa completa rispetto ai parametri. Ogni iterazione non diminuisce la likelihood osservata, ma può convergere a un massimo locale o a punti degeneri. L'inizializzazione conta.</p>
+<h3>5.5 K-Means</h3><div class="formula">J = Σₙ Σₖ rₙₖ ||xₙ−μₖ||²
+rₙₖ ∈ {0,1},  Σₖrₙₖ=1
+μₖ = media dei punti assegnati</div><p>K-Means alterna assegnazione hard al centroide più vicino e aggiornamento dei centroidi. Riduce l'obiettivo a ogni passo, ma dipende dall'inizializzazione e può trovare minimi locali. GMM-EM generalizza con assegnazioni soft e covarianze.</p>
+<h3>5.6 Esercizio guidato</h3><div class="step">Due componenti hanno pesi π₁=0.6, π₂=0.4. Per un punto x, le densità sono N₁(x)=0.2 e N₂(x)=0.5. Numeratori: 0.12 e 0.20; denominatore 0.32. Quindi r₁=0.375 e r₂=0.625.</div>
+<h3>5.7 Domande d'esame</h3><ul><li>Calcolare responsibilities da pesi e densità.</li><li>Scrivere gli aggiornamenti M-step e interpretarli.</li><li>Confrontare K-Means e GMM.</li><li>Spiegare perché EM può convergere a un massimo locale.</li></ul></section>
+
+<section class="chapter" id="m6"><div class="tag">Lecture 6</div><h2>6. Linear Discriminants</h2>
+<h3>6.1 Frontiera lineare e geometria</h3><div class="formula">g(x)=wᵀx+w₀
+classe 1 se g(x)>0; classe 2 se g(x)<0
+frontiera: wᵀx+w₀=0
+distanza firmata: g(x)/||w||</div><p>w è normale alla frontiera; w₀ sposta la frontiera. La distanza firmata si ottiene proiettando x−x₀ sulla normale unitaria w/||w||. Moltiplicare w e w₀ per una costante positiva non cambia la classificazione.</p>
+<h3>6.2 Multi-classe</h3><p>Si definisce un discriminante gₖ(x) per ogni classe e si sceglie argmaxₖgₖ(x). Se i discriminanti sono lineari, le frontiere a coppie sono iperpiani gᵢ(x)=gⱼ(x). La regione di una classe è l'intersezione dei semispazi in cui il suo punteggio supera gli altri.</p>
+<h3>6.3 Least-squares classification</h3><p>Codifichiamo le classi in target numerici T e cerchiamo W che minimizza ||ΦW−T||². La soluzione ai minimi quadrati, se ΦᵀΦ è invertibile, è W=(ΦᵀΦ)⁻¹ΦᵀT. In caso non invertibile si usa pseudoinversa o regolarizzazione. Il punteggio non è automaticamente una probabilità e la loss quadratica può essere poco robusta agli outlier.</p>
+<h3>6.4 Esercizio</h3><div class="step">w=(2,1), w₀=−3. Frontiera 2x₁+x₂−3=0. Per x=(1,2), g=2+2−3=1: lato positivo. Distanza = 1/√5. Per x=(0,1), g=−2: lato negativo.</div>
+<h3>6.5 Domande d'esame</h3><ul><li>Disegnare e interpretare un discriminante lineare.</li><li>Calcolare lato e distanza di un punto dalla frontiera.</li><li>Spiegare differenza tra discriminant score e probabilità.</li></ul></section>
+
+<section class="chapter" id="m7"><div class="tag">Lecture 7</div><h2>7. Linear Regression · Least Squares</h2>
+<h3>7.1 Modello e design matrix</h3><p>Il modello è lineare nei parametri, non necessariamente nelle feature originali. Con basis φ(x), ŷ=wᵀφ(x). Inserendo N esempi nelle righe otteniamo Φ∈Rᴺˣᴹ e t∈Rᴺ.</p><div class="formula">y = Φw
+E(w) = ||Φw−t||² = (Φw−t)ᵀ(Φw−t)</div>
+<h3>7.2 Derivazione della normal equation</h3><div class="step">1. Espandi: E=wᵀΦᵀΦw−2tᵀΦw+tᵀt.</div><div class="step">2. Deriva rispetto a w: ∇E=2ΦᵀΦw−2Φᵀt.</div><div class="step">3. Poni il gradiente a zero: ΦᵀΦw=Φᵀt.</div><div class="step">4. Se ΦᵀΦ è invertibile: w*=(ΦᵀΦ)⁻¹Φᵀt.</div>
+<div class="formula">w* = (ΦᵀΦ)⁻¹ Φᵀt
+equivalentemente: Φᵀ(Φw*−t)=0</div><p>L'ultima relazione dice che il residuo r=t−Φw* è ortogonale allo spazio colonnare di Φ: la proiezione geometrica del target sul sottospazio rappresentabile dal modello.</p>
+<h3>7.3 Condizioni e problemi numerici</h3><p>ΦᵀΦ è invertibile se le colonne di Φ sono linearmente indipendenti. Collinearità, feature ridondanti o M maggiore del rango possono rendere la soluzione non unica. La pseudoinversa fornisce una soluzione di norma minima. In pratica QR o SVD sono spesso numericamente più stabili che calcolare esplicitamente l'inversa.</p>
+<h3>7.4 Polynomial regression e regolarizzazione Ridge</h3><div class="formula">φ(x)=[1,x,x²,…,xᴹ]ᵀ
+E_Ridge(w)=||Φw−t||²+λ||w||²
+w*=(ΦᵀΦ+λI)⁻¹Φᵀt</div><p>La regolarizzazione riduce la grandezza dei coefficienti. λ deve essere scelto su validation. Se si include un bias, spesso non lo si penalizza: si applica la penalità solo ai pesi, secondo la convenzione adottata.</p>
+<h3>7.5 Esercizio svolto</h3><div class="step">Dati (0,1),(1,3),(2,5). Modello y=wx+b. Le tre coppie sono esattamente sulla retta w=2,b=1. Predizioni 1,3,5; residui tutti 0; SSE=0; MSE=0.</div><h3>7.6 Gradient descent</h3><div class="formula">∇E(w)=2Φᵀ(Φw−t)
+w ← w−η∇E(w)</div><p>La soluzione analitica risolve il sistema in modo diretto; gradient descent fa passi iterativi. Il learning rate η controlla la dimensione del passo. Feature scaling migliora spesso la geometria delle curve di livello e la convergenza.</p>
+<h3>7.7 Domande d'esame</h3><ul><li>Derivare la normal equation senza saltare passaggi.</li><li>Spiegare l'interpretazione geometrica dei minimi quadrati.</li><li>Discutere invertibilità, pseudoinversa e overfitting polinomiale.</li><li>Confrontare closed form e gradient descent.</li></ul></section>
+
+<section class="chapter" id="m8"><div class="tag">Lecture 8</div><h2>8. Logistic Regression</h2>
+<h3>8.1 Dal punteggio alla probabilità</h3><p>Il modello lineare a=wᵀx+b produce un numero reale. La sigmoid lo trasforma in un valore tra 0 e 1, interpretabile come probabilità modellata per la classe 1.</p><div class="formula">σ(a)=1/(1+e^(−a))
+p(y=1|x)=σ(wᵀx+b)
+log[p/(1−p)] = wᵀx+b</div><p>Il logit è lineare nelle feature. Il confine p=0.5 corrisponde a wᵀx+b=0. Il coefficiente wⱼ rappresenta l'incremento dei log-odds per unità di xⱼ, a parità delle altre feature.</p>
+<h3>8.2 Derivazione della binary cross-entropy</h3><p>Per t∈{0,1}, la distribuzione Bernoulli è p(t|x)=pᵗ(1−p)^(1−t). Per N esempi indipendenti, log-likelihood è Σ[tₙlog pₙ+(1−tₙ)log(1−pₙ)]. Massimizzare equivale a minimizzare la negative log-likelihood:</p><div class="formula">L(w,b)=−Σₙ[tₙlog pₙ+(1−tₙ)log(1−pₙ)]</div>
+<h3>8.3 Gradiente: risultato fondamentale</h3><p>Con pₙ=σ(aₙ), aₙ=wᵀxₙ+b. Usando σ'(a)=σ(a)(1−σ(a)), la derivata della loss rispetto al logit si semplifica a pₙ−tₙ. Quindi:</p><div class="formula">∂L/∂w = Σₙ (pₙ−tₙ)xₙ
+∂L/∂b = Σₙ (pₙ−tₙ)</div><p>La forma è intuitiva: errore probabilistico (p−t) moltiplicato per la feature. La versione media divide per N. La regolarizzazione aggiunge il gradiente del termine di penalità.</p>
+<h3>8.4 Esempio numerico</h3><div class="step">Se a=ln 3, p=3/(1+3)=0.75. Per t=1, loss=−ln(0.75)≈0.288. Se p=0.01 e t=1, loss=−ln(0.01)≈4.605: una previsione molto sicura ma errata è penalizzata fortemente.</div>
+<h3>8.5 Multi-classe: softmax</h3><div class="formula">p(Cₖ|x)=exp(aₖ)/Σⱼexp(aⱼ)
+L = −ΣₙΣₖ tₙₖ log pₙₖ</div><p>La softmax produce probabilità positive che sommano a 1. Per stabilità numerica si sottrae maxⱼaⱼ da tutti i logits prima dell'esponenziale: la distribuzione non cambia.</p>
+<h3>8.6 Domande d'esame</h3><ul><li>Derivare la cross-entropy dalla likelihood Bernoulli.</li><li>Derivare il gradiente rispetto a w e b.</li><li>Interpretare log-odds e decision boundary.</li><li>Confrontare sigmoid binaria e softmax multi-classe.</li></ul></section>
+
+<section class="chapter" id="m9"><div class="tag">Lecture 9</div><h2>9. Optimization e Support Vector Machines I</h2>
+<h3>9.1 Gradient descent e geometria</h3><div class="formula">θ_(t+1)=θ_t−η∇E(θ_t)</div><p>Il gradiente punta verso la massima crescita locale; il suo opposto è una direzione di discesa. η è il learning rate. Se η è troppo piccolo la convergenza è lenta; troppo grande può causare oscillazioni o divergenza. In una funzione quadratica, la curvatura diversa nelle direzioni crea valley strette e rallenta gradient descent.</p>
+<h3>9.2 Newton-Raphson</h3><div class="formula">θ_(t+1)=θ_t−H(θ_t)⁻¹∇E(θ_t)</div><p>H è la Hessiana delle derivate seconde. L'approssimazione quadratica locale motiva l'update. Può convergere rapidamente vicino al minimo, ma Hessiana e soluzione del sistema possono essere costose; se H non è positiva definita, il passo può non essere di discesa.</p>
+<h3>9.3 Margine geometrico SVM</h3><p>Per etichette yₙ∈{−1,+1}, il classificatore è f(x)=wᵀx+b. La distanza firmata dal piano è yₙf(xₙ)/||w||. La scala di (w,b) è arbitraria per la frontiera, quindi imponiamo il vincolo funzionale minimo yₙf(xₙ)≥1. Il margine tra i due piani di supporto è 2/||w||.</p><div class="formula">min_(w,b) ½||w||²
+subject to yₙ(wᵀxₙ+b) ≥ 1  per ogni n</div><p>Minimizzare ½||w||² equivale a massimizzare 2/||w||. I punti che soddisfano il vincolo con uguaglianza sono support vectors nel caso hard-margin.</p>
+<h3>9.4 Esercizio di margine</h3><div class="step">Se ||w||=2, distanza di ciascun piano di supporto dall'origine lungo la normale è 1/2 e margine totale =2/2=1. Se ||w|| raddoppia, il margine dimezza.</div>
+<h3>9.5 Domande d'esame</h3><ul><li>Derivare la distanza di un punto da un iperpiano.</li><li>Spiegare perché il vincolo funzionale può essere normalizzato a 1.</li><li>Collegare minimizzazione della norma e massimizzazione del margine.</li><li>Confrontare gradient descent e Newton.</li></ul></section>
+
+<section class="chapter" id="m10"><div class="tag">Lecture 10</div><h2>10. SVM II · Dualità, KKT, soft margin e kernel</h2>
+<h3>10.1 Lagrangiana e problema duale</h3><p>Per hard-margin, introduciamo αₙ≥0 per i vincoli 1−yₙ(wᵀxₙ+b)≤0.</p><div class="formula">𝓛(w,b,α)=½||w||² + Σₙ αₙ[1−yₙ(wᵀxₙ+b)]
+∂𝓛/∂w=0 ⇒ w=Σₙαₙyₙxₙ
+∂𝓛/∂b=0 ⇒ Σₙαₙyₙ=0</div><p>Sostituendo w nella Lagrangiana si ottiene:</p><div class="formula">max_α Σₙαₙ − ½ΣₙΣₘ αₙαₘyₙyₘ xₙᵀxₘ
+subject to αₙ≥0,  Σₙαₙyₙ=0</div><p>La formulazione duale dipende solo dai prodotti scalari tra esempi. La soluzione primal è combinazione lineare dei training points.</p>
+<h3>10.2 Condizioni KKT</h3><div class="formula">Primal feasibility: yₙf(xₙ)≥1
+Dual feasibility: αₙ≥0
+Stationarity: w=Σₙαₙyₙxₙ, Σₙαₙyₙ=0
+Complementary slackness: αₙ[yₙf(xₙ)−1]=0</div><p>Se αₙ&gt;0, il vincolo è attivo: quel punto è un support vector. Se un punto è strettamente fuori dal margine, αₙ=0. La KKT è la chiave per interpretare la sparsità della soluzione.</p>
+<h3>10.3 Soft margin e hinge loss</h3><div class="formula">min ½||w||² + CΣₙξₙ
+s.t. yₙf(xₙ)≥1−ξₙ,  ξₙ≥0
+ξₙ = max(0,1−yₙf(xₙ))  (all'ottimo)
+hinge(z)=max(0,1−z)</div><p>C grande penalizza fortemente violazioni e tende a ridurre gli errori di training; C piccolo consente più violazioni in cambio di maggiore regolarizzazione/margine. La convenzione può collocare C o λ con reciproco: controllare sempre la formula usata.</p>
+<h3>10.4 Kernel trick</h3><div class="formula">K(x,z)=φ(x)ᵀφ(z)
+f(x)=Σₙ αₙyₙK(xₙ,x)+b
+Polynomial: K(x,z)=(xᵀz+c)^p
+RBF: K(x,z)=exp(−γ||x−z||²)</div><p>Il kernel calcola prodotti scalari in uno spazio di feature implicito senza costruire φ esplicitamente. Un kernel valido deve generare una matrice Gram positiva semidefinita. γ alto nell'RBF produce influenze locali e frontiere più flessibili; γ basso produce funzioni più lisce.</p>
+<h3>10.5 Esercizio hinge loss</h3><div class="step">Se y f(x)=1.4, loss=max(0,−0.4)=0. Se y f(x)=0.6, loss=0.4. Se y f(x)=−0.5, loss=1.5: il punto è classificato male.</div>
+<h3>10.6 Domande d'esame</h3><ul><li>Derivare il duale usando la Lagrangiana e le condizioni di stazionarietà.</li><li>Interpretare α e complementary slackness.</li><li>Spiegare l'effetto di C e delle slack variables.</li><li>Descrivere kernel trick e ruolo dei parametri RBF.</li></ul></section>
+
+<section class="chapter" id="m11"><div class="tag">Lecture 11</div><h2>11. Neural Networks I · Neuroni, perceptron e MLP</h2>
+<h3>11.1 Neurone artificiale</h3><div class="formula">a = wᵀx+b
+h = φ(a)</div><p>Il neurone somma gli input pesati, aggiunge il bias e applica un'attivazione. La funzione di attivazione introduce non-linearità. Senza di essa, la composizione di layer affini rimane affine e la rete non guadagna capacità espressiva.</p>
+<h3>11.2 Perceptron e limite XOR</h3><p>Il perceptron usa una soglia su una combinazione lineare: classifica tramite un iperpiano. XOR ha positivi (0,1),(1,0) e negativi (0,0),(1,1); nessuna retta separa i due gruppi. Un hidden layer può costruire feature intermedie che rendono separabile il problema.</p>
+<h3>11.3 MLP e dimensioni</h3><div class="formula">h⁽⁰⁾=x
+z⁽ˡ⁾=W⁽ˡ⁾h⁽ˡ⁻¹⁾+b⁽ˡ⁾
+h⁽ˡ⁾=φ(z⁽ˡ⁾)</div><p>Se il layer precedente ha H_in unità e quello corrente H_out, W ha dimensione H_out×H_in e b ha H_out elementi. Verificare sempre le dimensioni evita errori di trasposta e broadcasting.</p>
+<h3>11.4 Attivazioni</h3><table><tr><th>Funzione</th><th>Formula</th><th>Osservazione</th></tr><tr><td>Sigmoid</td><td>1/(1+e⁻ˣ)</td><td>Output (0,1), saturazione per valori estremi</td></tr><tr><td>tanh</td><td>(eˣ−e⁻ˣ)/(eˣ+e⁻ˣ)</td><td>Output (−1,1), centrata in zero</td></tr><tr><td>ReLU</td><td>max(0,x)</td><td>Semplice; gradiente zero per x&lt;0</td></tr></table>
+<h3>11.5 Esercizio forward pass</h3><div class="step">Un neurone ha x=(2,−1), w=(0.5,1), b=0.2. a=0.5·2+1·(−1)+0.2=0.2. Con sigmoid, h≈0.550. Prima si calcola la combinazione affine, poi l'attivazione.</div>
+<h3>11.6 Domande d'esame</h3><ul><li>Spiegare il ruolo della non-linearità.</li><li>Dimostrare che una composizione di layer lineari è ancora lineare.</li><li>Spiegare perché un singolo perceptron non risolve XOR.</li><li>Calcolare dimensioni di W e b per un MLP.</li></ul></section>
+
+<section class="chapter" id="m12"><div class="tag">Lecture 12</div><h2>12. Neural Networks II · Backpropagation e SGD</h2>
+<h3>12.1 Forward pass e loss</h3><p>Il forward pass calcola le attivazioni layer per layer e infine la loss. Il backward pass applica la chain rule per derivare la loss rispetto a tutti i parametri. Backpropagation calcola gradienti: non è l'ottimizzatore che aggiorna i pesi.</p>
+<h3>12.2 Derivazione backpropagation</h3><p>Definiamo δˡ=∂L/∂zˡ. Per il layer di output, δ dipende dalla derivata della loss e dell'attivazione. Per un layer nascosto, il gradiente è propagato attraverso la matrice dei pesi del layer successivo:</p><div class="formula">δᴸ = ∂L/∂hᴸ ⊙ φ'(zᴸ)
+δˡ = (W⁽ˡ⁺¹⁾)ᵀ δ⁽ˡ⁺¹⁾ ⊙ φ'(zˡ)
+∂L/∂W⁽ˡ⁾ = δˡ (h⁽ˡ⁻¹⁾)ᵀ
+∂L/∂b⁽ˡ⁾ = δˡ</div><p>⊙ indica prodotto elemento per elemento. Il gradiente del peso è errore locale × attivazione in ingresso. Questa struttura è la generalizzazione multi-layer della regola della catena.</p>
+<h3>12.3 Esercizio derivato: neurone singolo</h3><div class="formula">y=wx+b
+L=½(y−t)²
+∂L/∂w=(y−t)x
+∂L/∂b=(y−t)</div><div class="step">Con x=2,w=1,b=0,t=5: y=2, y−t=−3. Quindi ∂L/∂w=−6 e ∂L/∂b=−3. Con η=0.1: w_new=1−0.1(−6)=1.6; b_new=0−0.1(−3)=0.3. La predizione successiva aumenta verso il target.</div>
+<h3>12.4 Batch, SGD e mini-batch</h3><p>Batch gradient descent usa tutti gli esempi per un update; SGD usa un singolo esempio; mini-batch usa un sottoinsieme. Mini-batch offre compromesso tra efficienza hardware e rumore del gradiente. Un'epoca è un passaggio sull'intero training set; uno step è un aggiornamento.</p>
+<h3>12.5 Differenziazione numerica e gradient checking</h3><div class="formula">∂L/∂θᵢ ≈ [L(θ+εeᵢ)−L(θ−εeᵢ)]/(2ε)</div><p>La differenza centrale è utile per verificare implementazioni di backpropagation su piccoli modelli. È costosa per molti parametri e dipende da ε: troppo grande introduce errore di troncamento, troppo piccolo errore numerico di arrotondamento.</p>
+<h3>12.6 Problemi pratici del training</h3><p>Learning rate, inizializzazione, normalizzazione, regolarizzazione e dimensione mini-batch influenzano il training. Gradienti che diventano molto piccoli attraverso molti layer possono causare vanishing gradients; gradienti molto grandi possono causare exploding gradients. Monitorare loss e metriche su validation permette di riconoscere overfitting e instabilità.</p>
+<h3>12.7 Domande d'esame</h3><ul><li>Derivare il gradiente di un neurone con squared error.</li><li>Spiegare la chain rule nel backward pass.</li><li>Distinguere forward pass, backpropagation e optimizer.</li><li>Confrontare batch, SGD e mini-batch.</li><li>Spiegare il gradient checking numerico.</li></ul></section>
+<div class="chapter"><h2>Checklist trasversale per l'esame</h2><p>Per ogni algoritmo devi essere in grado di: (1) definire il problema; (2) dichiarare le ipotesi; (3) scrivere la funzione obiettivo; (4) spiegare ogni simbolo e le dimensioni; (5) derivare il risultato principale; (6) eseguire un calcolo numerico; (7) interpretare il risultato geometricamente/statisticamente; (8) discutere limiti, iperparametri e failure modes; (9) confrontarlo con alternative; (10) riconoscere quale formula applicare in un esercizio.</p><div class="callout"><b>Importante:</b> questo manuale amplia i concetti centrali del programma e non può garantire da solo che ogni dettaglio delle slide o delle prove d'esame sia coperto. Studia anche tutti i PDF ufficiali e risolvi integralmente le Exercise Sheets 1–3.</div></div>
+</main></div></div></body></html>
