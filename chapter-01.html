@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Capitolo 1 · Introduction to Machine Learning | ML Academy</title>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],packages:{'[+]':['ams']},tags:'ams'},chtml:{scale:1.05}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style>
+:root{--bg:#08111f;--panel:#111e31;--panel2:#0b192a;--line:#2b405e;--txt:#edf4ff;--muted:#a9bad2;--blue:#8db8ff;--cyan:#6de0d0;--gold:#f2cb78;--green:#8ce0ad;--red:#ff9c9c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.8 system-ui,sans-serif}.wrap{max-width:1120px;margin:auto;padding:24px 20px 90px}.hero,.card{background:var(--panel);border:1px solid var(--line);border-radius:16px}.hero{padding:28px;background:linear-gradient(130deg,#172e4d,#101b2c)}.card{padding:22px;margin:18px 0}.tag{color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}h1{font-size:clamp(30px,5vw,48px);line-height:1.13;margin:8px 0}h2{font-size:27px;color:var(--blue);margin:8px 0 14px}h3{font-size:21px;color:var(--cyan);margin:28px 0 8px}h4{color:var(--gold);margin:8px 0}p{margin:10px 0}.muted,.small{color:var(--muted)}.small{font-size:13px}.formula{background:#07101d;border:1px solid #304663;border-radius:12px;padding:14px 17px;margin:14px 0;overflow-x:auto}.formula mjx-container[display=true]{overflow-x:auto;overflow-y:hidden}.definition,.warning,.intuition{padding:13px 16px;margin:14px 0;border-radius:0 10px 10px 0;background:#10253a;border-left:3px solid var(--cyan)}.warning{border-left-color:var(--gold);background:#292519}.example{border:1px solid #40516b;background:#0d1929;border-radius:12px;padding:16px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.grid .card{margin:0}table{width:100%;border-collapse:collapse;margin:14px 0}td,th{border:1px solid var(--line);padding:9px;text-align:left}th{color:var(--cyan)}button{background:#24466e;color:white;border:1px solid #52749d;border-radius:9px;padding:9px 14px;cursor:pointer;font-weight:650}button:hover{background:#315c8d}input[type=range]{width:100%;accent-color:var(--cyan)}.answer{display:none;padding:13px;margin-top:10px;background:#132a3c;border-radius:9px;border-left:3px solid var(--green)}.answer.show{display:block}.quiz label{display:block;padding:7px}.good{color:var(--green)}.bad{color:var(--red)}canvas{width:100%;height:280px;background:#07101d;border:1px solid var(--line);border-radius:10px}.toc{display:flex;flex-wrap:wrap;gap:8px}.toc a{color:#c5d6ef;text-decoration:none;background:#172b45;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px}.toc a:hover{background:#24466e}.check{padding:7px 0;border-bottom:1px solid var(--line)}.check input{margin-right:9px}@media(max-width:700px){.grid{grid-template-columns:1fr}.wrap{padding:14px 12px 60px}}
+</style>
+</head>
+<body><div class="wrap">
+<a href="index.html" style="color:var(--blue)">← ML Academy</a> · <a href="lessons.html" style="color:var(--blue)">Indice delle lezioni</a>
+<header class="hero"><div class="tag">Lecture 01 · Capitolo di studio approfondito</div><h1>Introduction to Machine Learning</h1><p>Un capitolo da studiare, non un riassunto: costruiremo il linguaggio matematico del corso, capiremo come si formula un problema di apprendimento, come si misura l'errore e perché la generalizzazione è l'obiettivo vero.</p><p><b>Obiettivo:</b> alla fine dovrai saper formalizzare un dataset, distinguere famiglie di apprendimento, formulare empirical risk minimization, spiegare overfitting, validation, test, bias–variance e cross-validation, e riconoscere il data leakage.</p><p class="small">Tempo suggerito: 2–3 sessioni da 60–90 minuti. Le parti di approfondimento integrano la lezione; il programma effettivo va sempre verificato sulle slide e sulle esercitazioni ufficiali.</p></header>
+<section class="card"><h2>Indice del capitolo</h2><div class="toc">
+<a href="#sec1">1. Idea fondamentale</a><a href="#sec2">2. Tipi di learning</a><a href="#sec3">3. Dataset e notazione</a><a href="#sec4">4. Modello e parametri</a><a href="#sec5">5. Loss ed empirical risk</a><a href="#sec6">6. Generalizzazione</a><a href="#sec7">7. Split dei dati</a><a href="#sec8">8. Bias–variance</a><a href="#sec9">9. Cross-validation</a><a href="#sec10">10. Leakage</a><a href="#sec11">11. Workflow</a><a href="#exercises">Esercizi</a><a href="#check">Autovalutazione</a>
+</div></section>
+
+<section class="card" id="sec1"><div class="tag">1 · Concetto fondamentale</div><h2>Che cos'è il Machine Learning?</h2>
+<p>In programmazione tradizionale, un essere umano specifica le regole che trasformano un input in un output. Nel Machine Learning, invece, specifichiamo una famiglia di modelli e una procedura che utilizza esempi per scegliere una funzione adatta. Non eliminiamo la programmazione: programmiamo il processo di apprendimento invece di scrivere manualmente ogni regola decisionale.</p>
+<div class="grid"><div class="card"><h4>Programmazione tradizionale</h4><p>Dati + regole scritte dall'uomo → risultato.</p><p class="small">Le regole sono esplicite e definite prima dell'esecuzione.</p></div><div class="card"><h4>Machine Learning</h4><p>Dati + risultati desiderati + algoritmo di apprendimento → modello.</p><p class="small">Le regolarità vengono stimate dagli esempi.</p></div></div>
+<p>Consideriamo il riconoscimento di email spam. Potremmo scrivere regole basate su parole sospette, mittente o numero di link. Ma i messaggi cambiano e le regole diventano fragili. Con esempi etichettati, un algoritmo può stimare una relazione tra le caratteristiche dell'email e la classe spam/non-spam.</p>
+<div class="intuition"><b>Intuizione da ricordare.</b> Il modello non “capisce” automaticamente il mondo: trova una regolarità utile rispetto ai dati, alla rappresentazione scelta, alla funzione obiettivo e alle ipotesi incorporate nell'algoritmo.</div>
+<h3>1.1 Definizione formale di apprendimento</h3>
+<p>Una formulazione classica dice che un programma apprende da un'esperienza (E), rispetto a una classe di compiti (T) e a una misura di prestazione (P), se la sua prestazione sui compiti in (T), misurata da (P), migliora con l'esperienza (E).</p>
+<table><tr><th>Elemento</th><th>Domanda</th><th>Esempio: filtro spam</th></tr><tr><td>Task (T)</td><td>Che cosa deve fare?</td><td>Classificare un messaggio</td></tr><tr><td>Experience (E)</td><td>Da quali dati impara?</td><td>Email etichettate</td></tr><tr><td>Performance (P)</td><td>Come misuriamo il successo?</td><td>Recall, precision, errore</td></tr></table>
+<p>La metrica deve essere coerente con il costo dell'errore. In un filtro spam, falsi positivi e falsi negativi possono avere conseguenze differenti: l'accuracy da sola potrebbe non descrivere adeguatamente la qualità del sistema.</p>
+<h3>1.2 Il problema dell'induzione</h3>
+<p>Da un numero finito di esempi vogliamo inferire una regola che funzioni anche su esempi non osservati. Molte funzioni diverse possono spiegare perfettamente gli stessi dati di training. Per scegliere tra esse servono ipotesi induttive: linearità, smoothness, distribuzioni probabilistiche, regolarizzazione, architettura del modello e così via.</p>
+<div class="warning"><b>Idea importante:</b> i dati da soli non determinano sempre un'unica soluzione. Le ipotesi del modello e la procedura di apprendimento influenzano ciò che viene appreso.</div>
+</section>
+
+<section class="card" id="sec2"><div class="tag">2 · Paradigmi</div><h2>Le principali categorie di Machine Learning</h2>
+<h3>2.1 Supervised learning</h3><p>Abbiamo osservazioni accompagnate da target. Il dataset è una collezione di coppie input-output. L'obiettivo è imparare a predire il target per input nuovi.</p>
+<div class="formula">\[\mathcal D=\{(\mathbf x_n,t_n)\}_{n=1}^{N},\qquad \mathbf x_n\in\mathbb R^D\]</div>
+<p><b>Classification:</b> (t_n) appartiene a un insieme discreto di classi. <b>Regression:</b> (t_n) è tipicamente un valore continuo. La distinzione riguarda il tipo di variabile da predire, non il fatto che l'input sia numerico o meno.</p>
+<h3>2.2 Unsupervised learning</h3><p>Abbiamo gli input, ma non le etichette desiderate. Cerchiamo struttura nei dati: gruppi, distribuzioni, rappresentazioni compatte o anomalie. Esempi: K-Means, Gaussian Mixture Models, kernel density estimation e dimensionality reduction.</p>
+<div class="formula">\[\mathcal D=\{\mathbf x_n\}_{n=1}^{N}\]</div>
+<h3>2.3 Reinforcement learning</h3><p>Un agente interagisce con un ambiente. Osserva uno stato, sceglie un'azione e riceve una ricompensa. La difficoltà è che un'azione può influenzare stati e ricompense futuri: non basta ottimizzare una predizione indipendente per ogni esempio.</p>
+<h3>2.4 Tabella di confronto</h3>
+<table><tr><th>Paradigma</th><th>Feedback disponibile</th><th>Obiettivo tipico</th></tr><tr><td>Supervised</td><td>Target per ogni esempio</td><td>Predire target nuovi</td></tr><tr><td>Unsupervised</td><td>Nessun target esplicito</td><td>Scoprire struttura</td></tr><tr><td>Reinforcement</td><td>Ricompensa da interazione</td><td>Imparare una policy</td></tr></table>
+<div class="example"><h4>Esempi per classificare il problema</h4><p>1. Predire il prezzo di una casa da superficie e posizione: supervised regression. 2. Raggruppare clienti senza etichette: unsupervised clustering. 3. Imparare a controllare un robot tramite ricompense: reinforcement learning. 4. Stabilire se un'immagine è un gatto: supervised classification se abbiamo immagini etichettate.</p></div>
+</section>
+
+<section class="card" id="sec3"><div class="tag">3 · Notazione matematica</div><h2>Dataset, osservazioni, feature e target</h2>
+<p>La notazione ricorre in quasi tutto il corso. Un dataset supervisionato contiene (N) osservazioni. Ogni osservazione ha (D) feature. Usiamo (n) per indicare l'osservazione e (j) per indicare la feature.</p>
+<div class="formula">\[\mathbf x_n=\begin{bmatrix}x_{n1}\\x_{n2}\\\vdots\\x_{nD}\end{bmatrix}\in\mathbb R^D,\qquad t_n\in\mathcal T\]</div>
+<p>Con (N) osservazioni, impiliamo i vettori sulle righe:</p>
+<div class="formula">\[\mathbf X=\begin{bmatrix}\mathbf x_1^T\\\mathbf x_2^T\\\vdots\\\mathbf x_N^T\end{bmatrix}\in\mathbb R^{N\times D},\qquad \mathbf t=(t_1,\ldots,t_N)^T\]</div>
+<p>Questa convenzione significa che le righe sono campioni e le colonne sono feature. Alcuni testi usano la convenzione opposta: bisogna sempre controllare le dimensioni prima di moltiplicare matrici.</p>
+<div class="example"><h4>Esempio: dataset immobiliare</h4><table><tr><th>Casa</th><th>Superficie (m²)</th><th>Stanze</th><th>Prezzo (migliaia €)</th></tr><tr><td>1</td><td>50</td><td>2</td><td>150</td></tr><tr><td>2</td><td>80</td><td>3</td><td>220</td></tr><tr><td>3</td><td>100</td><td>4</td><td>280</td></tr></table><p>Qui (N=3), (D=2). La matrice (X) è (3\times2), ciascun vettore (x_n) è (2\times1), e il vettore target (t) è (3\times1).</p></div>
+<h3>3.1 Controllo delle dimensioni</h3><p>Se (W\in\mathbb R^{K\times D}) e (x\in\mathbb R^D), allora (Wx\in\mathbb R^K). Il numero di colonne della prima matrice deve coincidere con il numero di elementi del vettore. Questo controllo apparentemente banale è essenziale in Linear Regression, discriminanti lineari e reti neurali.</p>
+<div class="warning"><b>Errore tipico:</b> confondere (N), il numero di campioni, con (D), il numero di feature. In una matrice (N\times D), non si può dedurre quale dimensione sia quale senza conoscere la convenzione.</div>
+</section>
+
+<section class="card" id="sec4"><div class="tag">4 · Modello parametrico</div><h2>Il modello e i suoi parametri</h2>
+<p>Un modello è una funzione appartenente a una famiglia parametrizzata. Scriviamo:</p>
+<div class="formula">\[\hat t=f(\mathbf x;\boldsymbol\theta)\]</div>
+<p>(\mathbf x) è l'input, (\hat t) la predizione, (f) la forma del modello e (\theta) il vettore dei parametri. Il training cerca valori di (\theta) adatti ai dati.</p>
+<h3>4.1 Esempio: regressione lineare</h3>
+<div class="formula">\[f(x;w,b)=wx+b\]</div>
+<p>Il peso (w) determina la pendenza, mentre il bias (b) determina l'intercetta. I parametri sono (	heta=(w,b)). Per più feature:</p>
+<div class="formula">\[f(\mathbf x;\mathbf w,b)=\mathbf w^T\mathbf x+b\]</div>
+<div class="example"><h4>Esempio svolto</h4><p>Considera i punti ((1,3),(2,5),(3,7)). La retta (f(x)=2x+1) produce rispettivamente 3, 5 e 7. È una funzione che interpola esattamente questi tre punti. Nei dati reali, tuttavia, rumore e variabilità rendono raro un adattamento perfetto desiderabile.</p></div>
+<h3>4.2 Parametri e iperparametri</h3>
+<table><tr><th>Parametri</th><th>Iperparametri</th></tr><tr><td>Stimati dall'algoritmo durante il training</td><td>Scelti dal progettista o tramite validazione</td></tr><tr><td>Pesi, bias, medie, covarianze</td><td>Learning rate, profondità, numero di vicini, λ, C</td></tr></table>
+<p>La distinzione dipende dal processo di apprendimento: il learning rate non viene normalmente stimato minimizzando la loss come un peso, ma viene scelto per controllare l'ottimizzazione.</p>
+</section>
+
+<section class="card" id="sec5"><div class="tag">5 · Funzione obiettivo</div><h2>Loss, empirical risk e ottimizzazione</h2>
+<p>Una loss misura la discrepanza tra predizione e target per una singola osservazione. Per la regressione, una scelta comune è la squared error:</p>
+<div class="formula">\[\mathcal L(t_n,\hat t_n)=(t_n-\hat t_n)^2\]</div>
+<p>Il quadrato rende l'errore non negativo e penalizza maggiormente gli scarti grandi. La media sui campioni è la Mean Squared Error:</p>
+<div class="formula">\[\operatorname{MSE}=\frac1N\sum_{n=1}^{N}(t_n-\hat t_n)^2\]</div>
+<h3>5.1 Esempio numerico passo per passo</h3>
+<div class="example"><p>Target (t=[3,4,7,7]), predizioni (hat t=[2,4,5,8]).</p><table><tr><th>n</th><th>t</th><th>Predizione</th><th>Errore t−t̂</th><th>Errore²</th></tr><tr><td>1</td><td>3</td><td>2</td><td>1</td><td>1</td></tr><tr><td>2</td><td>4</td><td>4</td><td>0</td><td>0</td></tr><tr><td>3</td><td>7</td><td>5</td><td>2</td><td>4</td></tr><tr><td>4</td><td>7</td><td>8</td><td>−1</td><td>1</td></tr></table><p>Somma degli errori quadratici (=1+0+4+1=6). Dividendo per (N=4):</p><div class="formula">\[\boxed{\operatorname{MSE}=6/4=1.5}\]</div></div>
+<h3>5.2 Empirical Risk Minimization (ERM)</h3>
+<p>Per una loss generica, il rischio empirico è la media della loss sul training set:</p>
+<div class="formula">\[\hat R_N(\theta)=\frac1N\sum_{n=1}^{N}\mathcal L(f(\mathbf x_n;\theta),t_n)\]</div>
+<p>Il principio ERM sceglie i parametri che minimizzano tale quantità:</p>
+<div class="formula">\[\boxed{\theta^*=\arg\min_\theta\hat R_N(\theta)}\]</div>
+<p>La notazione (arg\min) restituisce il valore del parametro che minimizza la funzione, non il valore minimo della funzione stessa. È una distinzione spesso testata negli esami.</p>
+<h3>5.3 Perché la loss dipende dal problema?</h3>
+<p>MSE è naturale in regressione con rumore gaussiano additivo e varianza costante, perché minimizzare la negative log-likelihood equivale a minimizzare la somma dei quadrati. Per classificazione probabilistica useremo cross-entropy; per SVM useremo hinge loss. La funzione obiettivo codifica che cosa significa “errore” per il problema.</p>
+<h3>5.4 Rischio atteso e rischio empirico</h3>
+<p>Il rischio vero è l'aspettativa della loss rispetto alla distribuzione generatrice dei dati:</p>
+<div class="formula">\[R(\theta)=\mathbb E_{(X,T)\sim p_{data}}[\mathcal L(f(X;\theta),T)]\]</div>
+<p>Non conosciamo generalmente (p_{data}), quindi stimiamo il rischio con la media empirica. Il rischio empirico è una quantità calcolata sul campione; il rischio atteso riguarda la popolazione o il processo che genera nuovi dati. Il fatto che la stima empirica sia bassa non garantisce che il rischio vero sia basso.</p>
+</section>
+
+<section class="card" id="sec6"><div class="tag">6 · Generalizzazione</div><h2>Generalizzazione, underfitting e overfitting</h2>
+<p>Generalizzare significa mantenere buone prestazioni su osservazioni non usate per adattare il modello. Il modello non deve semplicemente ricordare il training set: deve catturare regolarità che si ripresentano nella popolazione di interesse.</p>
+<div class="grid"><div class="card"><h4>Underfitting</h4><p>Modello troppo semplice o non sufficientemente addestrato.</p><p class="small">Training error alto e test error alto.</p></div><div class="card"><h4>Overfitting</h4><p>Modello che si adatta anche a peculiarità e rumore del training set.</p><p class="small">Training error basso, ma test error sensibilmente maggiore.</p></div></div>
+<h3>6.1 Esperimento: complessità del modello</h3>
+<p>La figura seguente è uno schema qualitativo: la complessità crescente può ridurre il training error, mentre l'errore di generalizzazione può inizialmente diminuire e poi aumentare.</p>
+<label for="complexity">Complessità ipotetica: <b id="complexVal">5</b></label><input id="complexity" type="range" min="1" max="10" value="5">
+<canvas id="complexChart" width="900" height="300"></canvas><p class="small">Curve concettuali, non risultati di un esperimento reale. Il punto selezionato mostra la zona di complessità corrente.</p>
+<h3>6.2 Bias–variance decomposition</h3>
+<p>Immaginiamo di ripetere il training su molti dataset differenti, estratti dallo stesso processo. La predizione del modello in un punto può cambiare da campione a campione. Il bias misura l'errore sistematico della predizione media; la variance misura la dispersione delle predizioni intorno alla loro media.</p>
+<p>Per regressione con squared error, se (t=f^*(x)+\epsilon), con rumore a media zero e varianza (\sigma^2), si ottiene:</p>
+<div class="formula">\[\mathbb E[(\hat f(x)-t)^2]=\underbrace{(\mathbb E[\hat f(x)]-f^*(x))^2}_{\text{Bias}^2}+\underbrace{\mathbb E[(\hat f(x)-\mathbb E\hat f(x))^2]}_{\text{Variance}}+\underbrace{\sigma^2}_{\text{Noise}}\]</div>
+<p>La decomposizione separa tre sorgenti di errore. Un modello rigido può avere bias alto e variance bassa. Un modello molto flessibile può avere bias basso ma variance alta. Il rumore irriducibile non viene eliminato aumentando la complessità del modello.</p>
+<div class="warning"><b>Non confondere:</b> bias e variance nella decomposizione statistica dell'errore non sono esattamente sinonimi di underfitting e overfitting, anche se sono strettamente collegati. Inoltre la decomposizione scritta vale sotto ipotesi specifiche, in particolare loss quadratica.</div>
+<h3>6.3 Come si riduce l'overfitting?</h3><ul><li>Raccogliere più dati rappresentativi, se possibile.</li><li>Ridurre la complessità del modello.</li><li>Usare regolarizzazione, ad esempio penalità L1 o L2.</li><li>Usare early stopping quando appropriato.</li><li>Selezionare iperparametri su validation o cross-validation.</li><li>Prevenire leakage e mantenere una valutazione finale indipendente.</li></ul>
+</section>
+
+<section class="card" id="sec7"><div class="tag">7 · Protocollo sperimentale</div><h2>Training, validation e test</h2>
+<p>La separazione dei dati serve a stimare correttamente la generalizzazione e a evitare che il modello venga valutato su esempi che hanno influenzato le decisioni di sviluppo.</p>
+<table><tr><th>Split</th><th>Uso</th><th>Che cosa NON fare</th></tr><tr><td>Training</td><td>Stimare i parametri del modello</td><td>Considerarlo una stima imparziale della generalizzazione</td></tr><tr><td>Validation</td><td>Scegliere iperparametri, modelli, soglie</td><td>Usarlo come test finale indipendente</td></tr><tr><td>Test</td><td>Stima finale dopo aver congelato le scelte</td><td>Riutilizzarlo ripetutamente per ottimizzare le scelte</td></tr></table>
+<div class="example"><h4>Esempio di suddivisione 70/15/15</h4><p>Con 2.000 osservazioni: 1.400 training, 300 validation e 300 test. Le percentuali sono indicative, non una legge. Con dataset piccoli si può preferire cross-validation; con dati temporali si deve rispettare l'ordine temporale.</p></div>
+<h3>7.1 Parametri e iperparametri nel workflow</h3><p>Per ogni configurazione di iperparametri, il modello viene addestrato sul training set. Le prestazioni su validation guidano la scelta. Dopo aver scelto la configurazione, si può riaddestrare secondo il protocollo deciso e valutare una sola volta sul test set. In alcune pipeline, training e validation vengono riuniti per il fit finale dopo aver selezionato gli iperparametri; il test rimane escluso.</p>
+</section>
+
+<section class="card" id="sec8"><div class="tag">8 · Valutazione robusta</div><h2>K-fold cross-validation</h2>
+<p>Una singola divisione training-validation può essere fortunata o sfortunata. Nella K-fold cross-validation dividiamo i dati in (K) fold, di dimensioni simili. A ogni iterazione un fold fa da validation e gli altri (K-1) formano il training.</p>
+<div class="formula">\[CV_K=\frac1K\sum_{k=1}^{K}E_k\]</div>
+<p>Dove (E_k) è la metrica sul fold (k). Si possono riportare media e deviazione standard per descrivere livello e variabilità della prestazione.</p>
+<h3>8.1 Esempio numerico</h3><div class="example"><p>Con cinque fold, gli errori sono 0.12, 0.15, 0.10, 0.13 e 0.20.</p><div class="formula">\[CV_5=\frac{0.12+0.15+0.10+0.13+0.20}{5}=0.14\]</div><p>La media è 0.14. Il valore relativamente più alto del quinto fold suggerisce che la prestazione varia tra le partizioni; è utile indagare se i fold differiscono per composizione o difficoltà.</p></div>
+<h3>8.2 Procedura e varianti</h3><ol><li>Mescola i dati se l'ipotesi di indipendenza e identica distribuzione lo consente.</li><li>Dividi gli indici in (K) fold.</li><li>Per ogni fold, addestra sui restanti e valuta sul fold escluso.</li><li>Calcola media e variabilità delle metriche.</li><li>Ripeti l'intera pipeline di preprocessing dentro ogni iterazione.</li></ol>
+<p><b>Stratified K-fold</b> cerca di preservare le proporzioni delle classi. <b>Group K-fold</b> evita che osservazioni dello stesso soggetto/gruppo finiscano in training e validation. Per serie temporali si usano split temporali o rolling/forward validation, non una permutazione casuale che mescoli passato e futuro.</p>
+<div class="warning"><b>Nota sul test set:</b> la cross-validation usata per selezionare il modello non sostituisce automaticamente un test finale indipendente, se è disponibile e previsto dal protocollo sperimentale.</div>
+</section>
+
+<section class="card" id="sec9"><div class="tag">9 · Preprocessing e leakage</div><h2>Data leakage: come contaminare una valutazione</h2>
+<p>Data leakage significa che informazioni che non dovrebbero essere disponibili al momento della predizione influenzano training o valutazione. Può produrre prestazioni apparentemente eccellenti ma non replicabili nel mondo reale.</p>
+<h3>9.1 Esempio: standardizzazione</h3><p>La standardizzazione usa media e deviazione standard:</p>
+<div class="formula">\[z=\frac{x-\mu}{s}\]</div>
+<p>Se calcoliamo (\mu) e (s) usando anche il test set, informazioni statistiche del test influenzano la trasformazione applicata al training. La procedura corretta è:</p><ol><li>Separare training, validation e test.</li><li>Stimare media e deviazione standard sul training.</li><li>Trasformare il training con quei valori.</li><li>Trasformare validation e test usando gli stessi valori, senza ricalcolarli.</li></ol>
+<h3>9.2 Leakage durante cross-validation</h3><p>Se selezioniamo le feature o imputiamo valori mancanti una sola volta sull'intero dataset prima di creare i fold, ogni validation fold può influenzare il preprocessing. Il preprocessing va quindi inserito nella pipeline e rifatto usando solo il training fold di ogni iterazione.</p>
+<h3>9.3 Altri esempi</h3><ul><li>Usare una variabile che nel mondo reale si conosce solo dopo l'evento da predire.</li><li>Mettere lo stesso paziente, cliente o dispositivo sia nel training sia nel test quando le osservazioni sono correlate.</li><li>Usare informazioni future per predire il passato in un problema temporale.</li><li>Scegliere ripetutamente il modello guardando il test set.</li></ul>
+</section>
+
+<section class="card" id="sec10"><div class="tag">10 · Procedura pratica</div><h2>Il workflow completo di un progetto ML</h2>
+<ol><li><b>Definire il task:</b> qual è l'unità da predire e quando la predizione sarà usata?</li><li><b>Definire la metrica:</b> quale errore è importante e quali costi sono asimmetrici?</li><li><b>Esaminare i dati:</b> target, missing values, duplicati, distribuzioni, gruppi e tempo.</li><li><b>Creare split corretti:</b> rispettare gruppi, tempo e dipendenze.</li><li><b>Costruire una baseline:</b> un riferimento semplice da battere.</li><li><b>Preprocessare:</b> stimare trasformazioni soltanto sul training.</li><li><b>Addestrare:</b> ottimizzare i parametri.</li><li><b>Selezionare:</b> usare validation o cross-validation per gli iperparametri.</li><li><b>Valutare:</b> congelare le scelte e misurare sul test.</li><li><b>Analizzare gli errori:</b> cercare sottogruppi, casi difficili e possibili fonti di leakage.</li></ol>
+<div class="definition"><b>Collegamento al resto del corso:</b> Bayes Decision Theory formalizza le decisioni e i costi; Density Estimation modella le distribuzioni; Regression e Classification definiscono predittori e loss; SVM e Neural Networks introducono famiglie di modelli e procedure di ottimizzazione.</div>
+</section>
+
+<section class="card" id="exercises"><div class="tag">11 · Allenamento</div><h2>Esercizi svolti e proposti</h2>
+<h3>Esercizio 1 — Dimensioni del dataset</h3><p>Un dataset ha 500 osservazioni e 8 feature. Indica dimensioni di (X), (x_n) e (t) per una regressione a target singolo.</p><button onclick="toggle('sol1')">Mostra soluzione ragionata</button><div class="answer" id="sol1">Con osservazioni sulle righe: (X\in\mathbb R^{500\times8}). Un singolo input (x_n\in\mathbb R^8) (vettore colonna (8\times1)). Il vettore target (t\in\mathbb R^{500}) (o (500\times1)).</div>
+<h3>Esercizio 2 — MSE</h3><p>Target (t=[3,4,7,7]), predizioni (hat t=[2,4,5,8]). Calcola errori, errori quadratici e MSE.</p><button onclick="toggle('sol2')">Mostra soluzione ragionata</button><div class="answer" id="sol2">Errori (t-\hat t=[1,0,2,-1]). Quadrati ([1,0,4,1]). Somma (6), numero di campioni (4), quindi MSE (=6/4=1.5).</div>
+<h3>Esercizio 3 — Scelta del modello</h3><p>Modello A: training error 0.02, test error 0.25. Modello B: training error 0.08, test error 0.10. Quale sceglieresti e quali cautele useresti?</p><button onclick="toggle('sol3')">Mostra soluzione ragionata</button><div class="answer" id="sol3">Se le metriche sono confrontabili e il test è davvero indipendente, B sembra generalizzare meglio: ha test error più basso. Tuttavia, in un protocollo corretto non si sceglie tra modelli usando ripetutamente il test. La scelta va fatta su validation/CV; il test serve alla stima finale. I numeri possono essere usati qui solo come esercizio concettuale.</div>
+<h3>Esercizio 4 — Cross-validation</h3><p>Con (N=1,200) e (K=6), quanti esempi sono usati per training e validation in ogni fold, assumendo fold uguali?</p><button onclick="toggle('sol4')">Mostra soluzione ragionata</button><div class="answer" id="sol4">Ogni fold contiene (1200/6=200) esempi. Validation: 200. Training: (1200-200=1000).</div>
+<h3>Esercizio 5 — Ragionamento</h3><p>Spiega perché un training error pari a zero non garantisce generalizzazione perfetta.</p><button onclick="toggle('sol5')">Mostra traccia di risposta</button><div class="answer" id="sol5">Il training error misura l'adattamento ai campioni osservati. Un modello molto flessibile può memorizzare anche rumore o peculiarità del campione. La prestazione su nuovi dati dipende dalla distribuzione, dalla rappresentatività del campione, dalle ipotesi e dalla complessità. Serve una valutazione separata e senza leakage.</div>
+<h3>Esercizi autonomi — senza soluzione immediata</h3><ol><li>Spiega con parole tue la differenza tra likelihood e posterior in un problema supervisionato probabilistico.</li><li>Perché la cross-validation non autorizza a usare il test set durante la scelta degli iperparametri?</li><li>Descrivi un esempio di leakage in un problema temporale.</li><li>Che cosa succede alla decomposizione bias–variance se il rumore irriducibile è elevato?</li><li>Perché la MSE è sensibile agli outlier?</li></ol>
+</section>
+
+<section class="card" id="check"><div class="tag">12 · Autovalutazione</div><h2>Quiz di comprensione</h2><p>Rispondi a tutte le domande e poi correggi. Leggi anche la spiegazione, soprattutto quando la risposta è corretta per caso.</p>
+<div class="quiz" id="quiz">
+<div class="q" data-a="b" data-e="Nel supervised learning ogni esempio è associato a un target noto durante il training."><b>1. Che cosa distingue il supervised learning?</b><label><input type="radio" name="q1" value="a"> Non usa dati</label><label><input type="radio" name="q1" value="b"> Usa coppie input-target</label><label><input type="radio" name="q1" value="c"> Riceve soltanto ricompense ritardate</label></div>
+<div class="q" data-a="a" data-e="Con la convenzione adottata, le osservazioni sono righe e le feature colonne: N×D."><b>2. Qual è la dimensione di X con N campioni e D feature?</b><label><input type="radio" name="q2" value="a"> N×D</label><label><input type="radio" name="q2" value="b"> D×D</label><label><input type="radio" name="q2" value="c"> N+D</label></div>
+<div class="q" data-a="c" data-e="arg min restituisce il valore del parametro che minimizza la funzione; min restituisce il valore minimo."><b>3. Che cosa restituisce arg min?</b><label><input type="radio" name="q3" value="a"> Sempre zero</label><label><input type="radio" name="q3" value="b"> La dimensione del dataset</label><label><input type="radio" name="q3" value="c"> Il parametro che minimizza la funzione</label></div>
+<div class="q" data-a="b" data-e="Overfitting: adattamento molto buono al training, ma prestazioni peggiori su dati nuovi."><b>4. Training error basso e test error alto indicano tipicamente…</b><label><input type="radio" name="q4" value="a"> Underfitting</label><label><input type="radio" name="q4" value="b"> Overfitting</label><label><input type="radio" name="q4" value="c"> Necessariamente assenza di rumore</label></div>
+<div class="q" data-a="a" data-e="Gli iperparametri vengono scelti con validation/CV; il test resta per la valutazione finale."><b>5. Quale insieme si usa per selezionare gli iperparametri?</b><label><input type="radio" name="q5" value="a"> Validation o cross-validation</label><label><input type="radio" name="q5" value="b"> Test finale ripetutamente</label><label><input type="radio" name="q5" value="c"> Solo i dati futuri</label></div>
+<div class="q" data-a="c" data-e="La cross-validation valuta più partizioni; ogni fold fa da validation una volta."><b>6. In K-fold CV, quante volte ogni fold viene usato come validation?</b><label><input type="radio" name="q6" value="a"> Mai</label><label><input type="radio" name="q6" value="b"> K volte contemporaneamente</label><label><input type="radio" name="q6" value="c"> Una volta</label></div>
+<div class="q" data-a="b" data-e="Le trasformazioni vanno stimate sul training fold e applicate agli altri fold senza rifit."><b>7. Come si evita leakage nella standardizzazione?</b><label><input type="radio" name="q7" value="a"> Calcolando media e deviazione su tutto il dataset</label><label><input type="radio" name="q7" value="b"> Fittando lo scaler sul training e riusandolo su validation/test</label><label><input type="radio" name="q7" value="c"> Standardizzando soltanto il target dopo il test</label></div>
+</div><button onclick="grade()">Correggi quiz</button><div id="quizResult" class="answer"></div>
+<h3>Checklist: devi saper spiegare senza appunti</h3>
+<div id="checklist">
+<label class="check"><input type="checkbox">Supervised, unsupervised e reinforcement learning.</label>
+<label class="check"><input type="checkbox">Classification e regression.</label>
+<label class="check"><input type="checkbox">Dataset, feature, target e dimensioni delle matrici.</label>
+<label class="check"><input type="checkbox">Modello, parametri e iperparametri.</label>
+<label class="check"><input type="checkbox">Loss, empirical risk, rischio atteso e ERM.</label>
+<label class="check"><input type="checkbox">Generalizzazione, underfitting e overfitting.</label>
+<label class="check"><input type="checkbox">Bias–variance trade-off e rumore irriducibile.</label>
+<label class="check"><input type="checkbox">Training, validation e test.</label>
+<label class="check"><input type="checkbox">K-fold cross-validation e varianti.</label>
+<label class="check"><input type="checkbox">Data leakage e prevenzione.</label>
+</div>
+<p class="small" id="checkCount">0/10 obiettivi spuntati.</p>
+</section>
+<footer class="small">ML Academy · Capitolo didattico integrativo. Per la preparazione d'esame, confronta definizioni, notazione e copertura con le slide e le exercise sheets ufficiali.</footer>
+</div>
+<script>
+function toggle(id){document.getElementById(id).classList.toggle('show')}
+function grade(){let qs=[...document.querySelectorAll('#quiz .q')],score=0,html='';qs.forEach((q,i)=>{let v=q.querySelector('input:checked')?.value,ok=v===q.dataset.a;if(ok)score++;html+='<p><b>'+(i+1)+'. '+(ok?'<span class="good">Corretto</span>':'<span class="bad">Da rivedere</span>')+'</b> — '+q.dataset.e+'</p>'});let box=document.getElementById('quizResult');box.innerHTML='<h3>Risultato: '+score+'/'+qs.length+'</h3>'+html;box.classList.add('show')}
+function drawComplexity(){let k=+document.getElementById('complexity').value;document.getElementById('complexVal').textContent=k;let c=document.getElementById('complexChart'),ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);ctx.strokeStyle='#40516b';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(48,15);ctx.lineTo(48,h-35);ctx.lineTo(w-15,h-35);ctx.stroke();ctx.fillStyle='#a9bad2';ctx.font='14px system-ui';ctx.fillText('Errore',12,20);ctx.fillText('Complessità del modello →',w-230,h-8);function curve(fn,color){ctx.strokeStyle=color;ctx.lineWidth=3;ctx.beginPath();for(let i=0;i<=100;i++){let x=i/10,y=fn(x),X=48+i/100*(w-70),Y=15+y*(h-55);i?ctx.lineTo(X,Y):ctx.moveTo(X,Y)}ctx.stroke()}curve(x=>.08+.78*Math.exp(-x/3.2),'#6de0d0');curve(x=>.12+.018*(x-5)*(x-5),'#f2cb78');let x=k-1,y=.12+.018*(x-5)*(x-5);ctx.fillStyle='#edf4ff';ctx.beginPath();ctx.arc(48+x/10*(w-70),15+y*(h-55),7,0,Math.PI*2);ctx.fill();ctx.fillStyle='#6de0d0';ctx.fillText('Training error',65,35);ctx.fillStyle='#f2cb78';ctx.fillText('Generalization error',210,35)}
+document.getElementById('complexity').addEventListener('input',drawComplexity);drawComplexity();
+document.querySelectorAll('#checklist input').forEach(x=>x.addEventListener('change',()=>{let n=document.querySelectorAll('#checklist input:checked').length;document.getElementById('checkCount').textContent=n+'/10 obiettivi spuntati.'}));
+</script></body></html>
