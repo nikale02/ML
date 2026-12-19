@@ -95,8 +95,16 @@ mjx-container{color:var(--txt)}
 <section class="card" id="sec5"><div class="tag">5 · La funzione kernel</div><h2>Che cosa fa esattamente un kernel?</h2>
 <p>Il kernel è una funzione non negativa e normalizzata. Riceve una distanza riscalata e restituisce il peso del contributo di un'osservazione. I punti vicini ricevono un peso maggiore; quelli lontani ricevono un peso minore o nullo.</p>
 <p>Due esempi comuni in una dimensione sono il kernel gaussiano e quello uniforme.</p>
-<h3>Kernel gaussiano</h3>
-<div class="formula">\[K_G(u)=\frac{1}{\sqrt{2\pi}}\exp\left(-\frac{u^2}{2}\right)\]</div>
+<h3>Kernel gaussiano — notazione delle slide</h3>
+<p>Nelle slide il bandwidth è già incluso nella definizione del kernel. Perciò la funzione gaussiana è scritta direttamente come:</p>
+<div class="formula">\\[\\boxed{k(\\mathbf{u})=\\frac{1}{(2\\pi h^2)^{1/2}}\\exp\\left(-\\frac{\\|\\mathbf{u}\\|^2}{2h^2}\\right)}\\]</div>
+<p>Qui <b>h compare dentro il kernel</b>: controlla la larghezza della campana e compare anche nel fattore di normalizzazione. Non è un fattore aggiunto dopo.</p>
+<p>Le slide definiscono poi la somma dei contributi e la normalizzazione:</p>
+<div class="formula">\\[K=\\sum_{n=1}^{N}k(\\mathbf{x}-\\mathbf{x}_n)\\qquad V=\\int k(\\mathbf{u})\\,d\\mathbf{u}=1\\]</div>
+<p>La stima della densità diventa quindi:</p>
+<div class="formula">\\[\\boxed{p(\\mathbf{x})\\approx\\frac{K}{NV}=\\frac{1}{N}\\sum_{n=1}^{N}\\frac{1}{(2\\pi h^2)^{1/2}}\\exp\\left(-\\frac{\\|\\mathbf{x}-\\mathbf{x}_n\\|^2}{2h^2}\\right)}\\]</div>
+<p>Questa è la forma mostrata nelle tue slide: <b>non c'è un ulteriore h fuori dalla sommatoria</b>, perché la normalizzazione dipendente da h è già dentro k.</p>
+<div class="definition"><b>Collegamento con l'altra notazione:</b> si può anche definire prima il kernel gaussiano standard, con varianza unitaria, e poi applicare il riscalamento. In quel caso si scrive \\(\\frac{1}{Nh}K(\\frac{x-x_n}{h})\\) in una dimensione. Le due scritture sono equivalenti se si mantiene coerente la definizione del kernel. Per seguire le slide, in questo capitolo useremo la notazione \\(k\\) con \\(h\\) già incorporato.</div>
 <p>È una campana: ogni osservazione influenza anche punti lontani, ma con un contributo che diminuisce rapidamente.</p>
 <h3>Kernel uniforme</h3>
 <div class="formula">\[K_U(u)=\frac{1}{2}\,\mathbf{1}_{|u|\leq1}\]</div>
