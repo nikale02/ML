@@ -128,8 +128,8 @@ mjx-container{color:var(--txt)}
 
 <section class="card" id="s7"><h2>7. Likelihood ratio e confini decisionali</h2>
 <p>Nel caso binario, con costi generali \(L_{ij}\), confrontiamo i rischi delle due azioni:</p><div class="formula">\[R(\alpha_1|x)=L_{11}p(C_1|x)+L_{12}p(C_2|x)\]</div><div class="formula">\[R(\alpha_2|x)=L_{21}p(C_1|x)+L_{22}p(C_2|x)\]</div>
-<p>Decidiamo \(\alpha_1\) se \(R(\alpha_1|x)&lt;R(\alpha_2|x)\). Sostituendo Bayes e riordinando (assumendo denominatori positivi), otteniamo il confronto tra likelihood ratio e soglia:</p>
-<div class="formula">\[\boxed{\frac{p(x|C_1)}{p(x|C_2)}>\frac{(L_{12}-L_{22})p(C_2)}{(L_{21}-L_{11})p(C_1)}}\]</div>
+<p>Decidiamo \(\alpha_1\) se \(R(\alpha_1|x)&lt;R(\alpha_2|x)\). Sostituendo Bayes e riordinando (nel caso usuale in cui i costi di errore superino quelli delle decisioni corrette, così che i denominatori siano positivi), otteniamo la stessa soglia riportata nelle slide del corso:</p>
+<div class="formula">\[\boxed{\frac{p(x\mid C_1)}{p(x\mid C_2)}>\frac{L_{21}-L_{22}}{L_{12}-L_{11}}\frac{p(C_2)}{p(C_1)}}\]</div>
 <p>La parte sinistra è il <b>likelihood ratio</b> \(\frac{p(x\mid C_1)}{p(x\mid C_2)}\): misura quanto l'osservazione supporta \(C_1\) rispetto a \(C_2\). La parte destra raccoglie prior e costi. Quindi un'evidenza identica può portare a decisioni diverse se cambiano prevalenza o conseguenze degli errori.</p>
 <div class="intuition"><b>Da ricordare.</b> Le densità descrivono i dati; le prior descrivono quanto erano plausibili le classi prima dei dati; la loss descrive quanto ci importa sbagliare in un modo o nell'altro. La decisione ottima combina tutte e tre.</div>
 </section>
