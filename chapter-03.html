@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capitolo 3 · Probability Density Estimation I | ML Academy</title>
+<style>
+:root{--bg:#08111f;--panel:#111e31;--panel2:#0b192a;--line:#2b405e;--txt:#edf4ff;--muted:#a9bad2;--blue:#8db8ff;--cyan:#6de0d0;--gold:#f2cb78;--green:#8ce0ad;--red:#ff9c9c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.8 system-ui,sans-serif}.wrap{max-width:1120px;margin:auto;padding:24px 20px 90px}.hero,.card{background:var(--panel);border:1px solid var(--line);border-radius:16px}.hero{padding:28px;background:linear-gradient(130deg,#172e4d,#101b2c)}.card{padding:22px;margin:18px 0}.tag{color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}h1{font-size:clamp(30px,5vw,48px);line-height:1.13;margin:8px 0}h2{font-size:27px;color:var(--blue);margin:8px 0 14px}h3{font-size:21px;color:var(--cyan);margin:28px 0 8px}h4{color:var(--gold);margin:8px 0}p{margin:10px 0}.muted,.small{color:var(--muted)}.small{font-size:13px}.formula{background:#07101d;border:1px solid #304663;border-radius:12px;padding:14px 17px;margin:14px 0;overflow-x:auto}.formula mjx-container[display=true]{overflow-x:auto;overflow-y:hidden}.definition,.warning,.intuition{padding:13px 16px;margin:14px 0;border-radius:0 10px 10px 0;background:#10253a;border-left:3px solid var(--cyan)}.warning{border-left-color:var(--gold);background:#292519}.example{border:1px solid #40516b;background:#0d1929;border-radius:12px;padding:16px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.grid .card{margin:0}table{width:100%;border-collapse:collapse;margin:14px 0}td,th{border:1px solid var(--line);padding:9px;text-align:left}th{color:var(--cyan)}button{background:#24466e;color:white;border:1px solid #52749d;border-radius:9px;padding:9px 14px;cursor:pointer;font-weight:650}button:hover{background:#315c8d}input[type=range]{width:100%;accent-color:var(--cyan)}.answer{display:none;padding:13px;margin-top:10px;background:#132a3c;border-radius:9px;border-left:3px solid var(--green)}.answer.show{display:block}.quiz label{display:block;padding:7px}.good{color:var(--green)}.bad{color:var(--red)}canvas{width:100%;height:280px;background:#07101d;border:1px solid var(--line);border-radius:10px}.toc{display:flex;flex-wrap:wrap;gap:8px}.toc a{color:#c5d6ef;text-decoration:none;background:#172b45;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px}.toc a:hover{background:#24466e}.check{padding:7px 0;border-bottom:1px solid var(--line)}.check input{margin-right:9px}@media(max-width:700px){.grid{grid-template-columns:1fr}.wrap{padding:14px 12px 60px}}
+
+.formula{font-size:1.04rem;line-height:1.85}
+.formula mjx-container[display=true]{max-width:100%;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+mjx-container{color:var(--txt)}
+.interactive{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:17px;margin:16px 0}
+.range-row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;margin:10px 0}
+.range-row input{width:100%;accent-color:var(--cyan)}
+.value{min-width:72px;text-align:right;color:var(--gold);font-weight:700}
+.step{padding:12px 15px;margin:10px 0;background:#0d1929;border-left:3px solid var(--blue);border-radius:0 9px 9px 0}
+@media(max-width:700px){.formula{font-size:1rem;padding:11px 8px}.range-row{grid-template-columns:1fr}.value{text-align:left}}
+</style>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],packages:{'[+]':['ams']},tags:'ams'},chtml:{scale:1.05}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body><div class="wrap">
+<a href="index.html" style="color:var(--blue)">← ML Academy</a> · <a href="lessons.html" style="color:var(--cyan)">Indice delle lezioni</a> · <a href="chapter-02.html" style="color:var(--cyan)">Capitolo 2 ↗</a>
+<header class="hero">
+<div class="tag">Lecture 03 · Capitolo di studio approfondito</div>
+<h1>Probability Density Estimation I</h1>
+<p>In questa lezione impariamo a descrivere matematicamente come sono distribuiti i dati. Partiamo dalla gaussiana, capiamo il significato della media e della covarianza, e arriviamo a stimare i parametri usando la Maximum Likelihood Estimation.</p>
+<p><b>Obiettivo:</b> saper leggere e interpretare una densità gaussiana, comprendere la geometria della gaussiana multivariata e derivare da zero le stime MLE di media e varianza.</p>
+<p class="small">Tempo suggerito: 2–3 sessioni. Le sezioni seguono il percorso della Lecture 03; gli approfondimenti sono distinti dai passaggi fondamentali.</p>
+</header>
+
+<section class="card"><h2>Indice del capitolo</h2><div class="toc">
+<a href="#sec1">1. Perché stimare una densità?</a><a href="#sec2">2. Probabilità e densità</a><a href="#sec3">3. Gaussiana univariata</a><a href="#sec4">4. Media e varianza</a><a href="#sec5">5. Gaussiana multivariata</a><a href="#sec6">6. Covarianza e geometria</a><a href="#sec7">7. Distanza di Mahalanobis</a><a href="#sec8">8. Likelihood e MLE</a><a href="#sec9">9. Derivazione della media MLE</a><a href="#sec10">10. Derivazione della varianza MLE</a><a href="#sec11">11. Esempio numerico</a><a href="#sec12">12. Marginali e condizionate</a><a href="#exercises">Esercizi</a><a href="#quiz">Quiz</a><a href="#check">Checklist</a>
+</div></section>
+
+<section class="card" id="sec1"><div class="tag">1 · Idea fondamentale</div><h2>Perché stimare una densità?</h2>
+<p>Immagina di raccogliere le altezze di mille persone. I dati non sono tutti uguali: alcuni valori sono frequenti, altri rari. Vorremmo descrivere questa distribuzione con una funzione che ci dica dove i dati tendono a concentrarsi.</p>
+<p>Questa funzione si chiama <b>funzione di densità di probabilità</b> (probability density function, PDF). La sua utilità non è solo descrittiva: può aiutarci a riconoscere osservazioni anomale, modellare i dati e costruire classificatori probabilistici.</p>
+<div class="definition"><b>Density estimation</b> significa stimare, a partire da un campione osservato, la distribuzione probabilistica che ha generato i dati.</div>
+<p>In questa lezione consideriamo un approccio parametrico: scegliamo una famiglia di distribuzioni, per esempio quella gaussiana, e stimiamo i parametri che la descrivono.</p>
+<h3>Parametrico: che cosa vuol dire?</h3>
+<p>Una famiglia parametrica è una collezione di funzioni descritta da un numero finito di parametri. Per la gaussiana univariata i parametri sono due:</p>
+<ul><li>la media, che stabilisce il centro;</li><li>la varianza, che stabilisce quanto la distribuzione è dispersa.</li></ul>
+<p>Il nostro problema diventa quindi: osservati i dati, quali valori di media e varianza descrivono meglio il campione?</p>
+<div class="warning"><b>Attenzione:</b> scegliere una famiglia parametrica è un'ipotesi sul processo che ha generato i dati. Se i dati non sono ragionevolmente gaussiani, stimare media e varianza con grande precisione non rende automaticamente corretta la forma gaussiana scelta.</div>
+</section>
+
+<section class="card" id="sec2"><div class="tag">2 · Concetto da non confondere</div><h2>Probabilità e densità non sono la stessa cosa</h2>
+<p>Per una variabile discreta, una probabilità può essere assegnata direttamente a un valore. Per una variabile continua, invece, la densità descrive quanto la probabilità è concentrata vicino a un punto.</p>
+<p>La probabilità si ottiene calcolando l'area sotto la curva in un intervallo:</p>
+<div class="formula">\[P(a\leq X\leq b)=\int_a^b p(x)\,dx\]</div>
+<p>La densità in un punto può anche essere maggiore di 1: non è una probabilità puntuale. Per una variabile continua, la probabilità di osservare esattamente un singolo valore è zero.</p>
+<div class="example"><h4>Esempio intuitivo</h4><p>Se misuriamo l'altezza in metri, la probabilità che una persona abbia esattamente altezza 1.700000... metri è zero nel modello continuo. Possiamo però calcolare la probabilità che l'altezza sia compresa, per esempio, tra 1.69 m e 1.71 m: è l'area sotto la densità in quell'intervallo.</p></div>
+<p>Una densità valida deve rispettare due condizioni:</p>
+<div class="formula">\[p(x)\geq 0\quad\text{per ogni }x,\qquad \int_{-\infty}^{+\infty}p(x)\,dx=1\]</div>
+<p>La prima impedisce densità negative. La seconda dice che la probabilità totale di tutti i possibili valori è 1.</p>
+</section>
+
+<section class="card" id="sec3"><div class="tag">3 · La distribuzione gaussiana</div><h2>La gaussiana univariata</h2>
+<p>La distribuzione gaussiana, chiamata anche distribuzione normale, è una delle distribuzioni più importanti in statistica e machine learning. Ha una forma a campana, è simmetrica rispetto alla media e viene descritta da due parametri: media \(\mu\) e varianza \(\sigma^2\).</p>
+<div class="formula">\[p(x\mid\mu,\sigma^2)=\frac{1}{\sqrt{2\pi\sigma^2}}\exp\left(-\frac{(x-\mu)^2}{2\sigma^2}\right)\]</div>
+<h3>Leggiamo la formula un pezzo alla volta</h3>
+<table><tr><th>Elemento</th><th>Significato</th></tr>
+<tr><td>\(x\)</td><td>Il valore per cui stiamo calcolando la densità.</td></tr>
+<tr><td>\(\mu\)</td><td>La media: il centro della campana.</td></tr>
+<tr><td>\(\sigma^2\)</td><td>La varianza: misura la dispersione.</td></tr>
+<tr><td>\(\sigma\)</td><td>La deviazione standard, cioè la radice quadrata della varianza.</td></tr>
+<tr><td>\(\exp(\cdot)\)</td><td>La funzione esponenziale: fa diminuire la densità allontanandosi dalla media.</td></tr>
+<tr><td>\(\sqrt{2\pi\sigma^2}\)</td><td>Il fattore di normalizzazione che garantisce area totale uguale a 1.</td></tr></table>
+<p>Il termine \((x-\mu)^2\) misura quanto il valore è lontano dal centro. Se \(x=\mu\), questo termine è zero e la densità è massima. Allontanandoci dalla media, l'esponente diventa più negativo e la densità diminuisce.</p>
+<div class="interactive"><h4>Esperimento: modifica media e deviazione standard</h4>
+<p>Muovi i cursori. Osserva come la media sposta la campana e come la deviazione standard ne cambia la larghezza.</p>
+<div class="range-row"><label for="mu">Media \(\mu\)</label><span class="value" id="muVal">0.0</span></div><input id="mu" type="range" min="-3" max="3" step="0.1" value="0">
+<div class="range-row"><label for="sigma">Deviazione standard \(\sigma\)</label><span class="value" id="sigmaVal">1.0</span></div><input id="sigma" type="range" min="0.4" max="2.5" step="0.1" value="1">
+<canvas id="gaussChart" width="900" height="330"></canvas>
+<p class="small">Grafico interattivo della densità gaussiana. L'area totale sotto la curva rimane sempre uguale a 1.</p></div>
+<h3>Regola empirica 68–95–99.7</h3>
+<p>Per una distribuzione normale, una parte molto ampia dei valori si trova vicino alla media:</p>
+<ul><li>circa il 68% dei valori cade tra \(\mu-\sigma\) e \(\mu+\sigma\);</li><li>circa il 95% cade tra \(\mu-2\sigma\) e \(\mu+2\sigma\);</li><li>circa il 99.7% cade tra \(\mu-3\sigma\) e \(\mu+3\sigma\).</li></ul>
+<p>È una regola pratica utile per interpretare la scala della distribuzione. Non significa che tutti i dati debbano cadere entro tre deviazioni standard.</p>
+</section>
+
+<section class="card" id="sec4"><div class="tag">4 · Interpretazione dei parametri</div><h2>Media, varianza e deviazione standard</h2>
+<h3>La media</h3>
+<p>La media \(\mu\) rappresenta il valore attorno al quale la distribuzione è centrata. Per un insieme di \(N\) osservazioni, la media campionaria è:</p>
+<div class="formula">\[\bar{x}=\frac{1}{N}\sum_{n=1}^{N}x_n\]</div>
+<p>La media è un punto di riferimento, non necessariamente uno dei valori osservati. In una gaussiana simmetrica coincide con moda e mediana.</p>
+<h3>La varianza</h3>
+<p>La varianza misura la dispersione dei valori rispetto alla media. Si basa sugli scarti dalla media elevati al quadrato:</p>
+<div class="formula">\[\sigma^2=\frac{1}{N}\sum_{n=1}^{N}(x_n-\mu)^2\]</div>
+<p>Perché eleviamo al quadrato? Per evitare che scarti positivi e negativi si annullino, e per dare più peso agli scarti grandi.</p>
+<p>La deviazione standard è:</p>
+<div class="formula">\[\sigma=\sqrt{\sigma^2}\]</div>
+<p>È espressa nella stessa unità di misura dei dati, mentre la varianza è espressa nell'unità al quadrato. Se misuriamo i dati in centimetri, la deviazione standard è in centimetri e la varianza in centimetri quadrati.</p>
+<div class="example"><h4>Confronto immediato</h4><p>Due gruppi possono avere la stessa media ma dispersione diversa. Se entrambi hanno media 10, un gruppo con deviazione standard 1 è molto concentrato intorno a 10; un gruppo con deviazione standard 4 è molto più disperso.</p></div>
+</section>
+
+<section class="card" id="sec5"><div class="tag">5 · Più dimensioni</div><h2>La gaussiana multivariata</h2>
+<p>Finora abbiamo considerato una sola variabile. Nei problemi reali, ogni osservazione è spesso un vettore di feature. Per esempio, un appartamento può essere descritto da superficie, numero di stanze e distanza dal centro.</p>
+<p>Indichiamo il vettore delle feature con \(\mathbf{x}\), la media con \(\boldsymbol{\mu}\) e la matrice di covarianza con \(\boldsymbol{\Sigma}\). La gaussiana multivariata è:</p>
+<div class="formula">\[p(\mathbf{x}\mid\boldsymbol{\mu},\boldsymbol{\Sigma})=\frac{1}{(2\pi)^{d/2}|\boldsymbol{\Sigma}|^{1/2}}\exp\left[-\frac{1}{2}(\mathbf{x}-\boldsymbol{\mu})^T\boldsymbol{\Sigma}^{-1}(\mathbf{x}-\boldsymbol{\mu})\right]\]</div>
+<p>Qui \(d\) è il numero di dimensioni, \(|\boldsymbol{\Sigma}|\) è il determinante della covarianza e \(\boldsymbol{\Sigma}^{-1}\) è la sua inversa.</p>
+<h3>Che cosa cambia rispetto al caso univariato?</h3>
+<ul><li>La media non è più un numero, ma un vettore: indica il centro della distribuzione.</li><li>La varianza diventa una matrice: descrive la dispersione di ogni feature e le relazioni tra coppie di feature.</li><li>Le curve a densità costante non sono più campane: in due dimensioni sono ellissi, in dimensioni superiori ellissoidi.</li></ul>
+<div class="definition"><b>Intuizione:</b> la gaussiana multivariata descrive non solo dove si trova il centro dei dati, ma anche in quali direzioni i dati si disperdono e quanto le feature variano insieme.</div>
+</section>
+
+<section class="card" id="sec6"><div class="tag">6 · La matrice di covarianza</div><h2>Come leggere la covarianza</h2>
+<p>Per un vettore casuale \(\mathbf{X}\), la matrice di covarianza è definita come:</p>
+<div class="formula">\[\boldsymbol{\Sigma}=\mathbb{E}\left[(\mathbf{X}-\boldsymbol{\mu})(\mathbf{X}-\boldsymbol{\mu})^T\right]\]</div>
+<p>Sulla diagonale troviamo le varianze delle singole feature. Fuori dalla diagonale troviamo le covarianze, che descrivono come due feature variano insieme.</p>
+<p>Nel caso bidimensionale:</p>
+<div class="formula">\[\boldsymbol{\Sigma}=\begin{bmatrix}\sigma_1^2&\operatorname{cov}(X_1,X_2)\\\operatorname{cov}(X_1,X_2)&\sigma_2^2\end{bmatrix}\]</div>
+<table><tr><th>Covarianza</th><th>Interpretazione</th></tr><tr><td>Positiva</td><td>Le due variabili tendono a crescere insieme.</td></tr><tr><td>Negativa</td><td>Quando una cresce, l'altra tende a diminuire.</td></tr><tr><td>Vicino a zero</td><td>Non emerge una relazione lineare evidente; non implica sempre indipendenza.</td></tr></table>
+<p>La matrice di covarianza è simmetrica e semidefinita positiva. Per la gaussiana, se la covarianza è diagonale, le coordinate sono indipendenti. Più in generale, per variabili gaussiane, incorrelazione e indipendenza coincidono.</p>
+<h3>Autovettori e autovalori</h3>
+<p>Gli autovettori di \(\boldsymbol{\Sigma}\) indicano le direzioni principali dell'ellisse. Gli autovalori indicano quanta varianza si trova lungo ciascuna direzione. Un autovalore grande corrisponde a un asse più lungo; uno piccolo a un asse più corto.</p>
+<div class="example"><h4>Esempio geometrico</h4><p>Se gli autovalori sono 9 e 1, la deviazione standard lungo le due direzioni principali è rispettivamente 3 e 1. L'ellisse è quindi molto più estesa lungo la direzione associata all'autovalore 9.</p></div>
+<div class="interactive"><h4>Esperimento: forma dell'ellisse</h4><p>Modifica la correlazione. La forma e l'orientamento dell'ellisse cambiano, mentre il centro resta fisso.</p>
+<div class="range-row"><label for="rho">Correlazione \(\rho\)</label><span class="value" id="rhoVal">0.0</span></div><input id="rho" type="range" min="-0.85" max="0.85" step="0.05" value="0">
+<canvas id="ellipseChart" width="900" height="330"></canvas>
+<p class="small">Rappresentazione illustrativa di una gaussiana bivariata con varianze unitarie e correlazione regolabile.</p></div>
+</section>
+
+<section class="card" id="sec7"><div class="tag">7 · Distanza corretta</div><h2>Distanza di Mahalanobis</h2>
+<p>La distanza euclidea misura quanto due punti sono lontani nello spazio, ma non considera la scala delle feature né la correlazione tra loro. La distanza di Mahalanobis risolve questo problema tenendo conto della covarianza:</p>
+<div class="formula">\[d_M(\mathbf{x},\boldsymbol{\mu})^2=(\mathbf{x}-\boldsymbol{\mu})^T\boldsymbol{\Sigma}^{-1}(\mathbf{x}-\boldsymbol{\mu})\]</div>
+<p>Il termine \(\boldsymbol{\Sigma}^{-1}\) ridimensiona le direzioni in base alla loro varianza. Spostarsi molto lungo una direzione in cui i dati sono normalmente molto dispersi può essere meno anomalo che spostarsi della stessa quantità lungo una direzione in cui i dati sono molto concentrati.</p>
+<div class="example"><h4>Esempio intuitivo</h4><p>Immagina che l'altezza degli adulti vari molto più della larghezza di una certa caratteristica misurata. Una differenza di 5 unità può essere normale nella prima feature ma enorme nella seconda. La distanza di Mahalanobis tiene conto di questa differenza di scala.</p></div>
+<p>Le superfici a distanza di Mahalanobis costante sono proprio le ellissi di una gaussiana multivariata.</p>
+</section>
+
+<section class="card" id="sec8"><div class="tag">8 · Dal modello ai parametri</div><h2>Likelihood e Maximum Likelihood Estimation</h2>
+<p>Abbiamo scelto il modello gaussiano. Ora dobbiamo stimare i parametri \(\mu\) e \(\sigma^2\) dai dati osservati. Per farlo usiamo la <b>Maximum Likelihood Estimation</b> (MLE).</p>
+<p>L'idea è semplice: scegliamo i parametri per cui i dati osservati risultano più plausibili secondo il modello.</p>
+<div class="definition"><b>Likelihood</b> è la probabilità (o densità con dati continui) dei dati osservati, vista come funzione dei parametri del modello. I dati sono fissati; ciò che varia sono i parametri.</div>
+<p>Supponiamo di avere osservazioni indipendenti \(x_1,\ldots,x_N\), tutte estratte dalla stessa gaussiana. Per indipendenza, la likelihood congiunta è il prodotto delle densità:</p>
+<div class="formula">\[L(\mu,\sigma^2)=\prod_{n=1}^{N}p(x_n\mid\mu,\sigma^2)=\prod_{n=1}^{N}\frac{1}{\sqrt{2\pi\sigma^2}}\exp\left[-\frac{(x_n-\mu)^2}{2\sigma^2}\right]\]</div>
+<h3>Perché usiamo il log-likelihood?</h3>
+<p>Il prodotto di tanti numeri piccoli può diventare estremamente piccolo e creare problemi numerici. Inoltre, lavorare con una somma è più semplice che lavorare con un prodotto. Prendiamo il logaritmo:</p>
+<div class="formula">\[\ell(\mu,\sigma^2)=\log L(\mu,\sigma^2)=\sum_{n=1}^{N}\log p(x_n\mid\mu,\sigma^2)\]</div>
+<p>Sostituendo la densità gaussiana e raccogliendo i termini otteniamo:</p>
+<div class="formula">\[\ell(\mu,\sigma^2)=-\frac{N}{2}\log(2\pi\sigma^2)-\frac{1}{2\sigma^2}\sum_{n=1}^{N}(x_n-\mu)^2\]</div>
+<div class="warning"><b>Perché il massimo non cambia?</b> Il logaritmo è una funzione strettamente crescente. Se un valore di parametro rende la likelihood più grande di un altro, rende anche più grande il suo logaritmo. Quindi i parametri che massimizzano \(L\) massimizzano anche \(\ell\).</div>
+</section>
+
+<section class="card" id="sec9"><div class="tag">9 · Derivazione passo per passo</div><h2>Stima MLE della media</h2>
+<p>Per trovare il valore di \(\mu\) che massimizza il log-likelihood, deriviamo rispetto a \(\mu\) e poniamo la derivata uguale a zero. Consideriamo la parte che dipende da \(\mu\):</p>
+<div class="formula">\[\ell(\mu,\sigma^2)=-\frac{N}{2}\log(2\pi\sigma^2)-\frac{1}{2\sigma^2}\sum_{n=1}^{N}(x_n-\mu)^2\]</div>
+<div class="step"><b>Passaggio 1 — Deriviamo.</b><p>Il primo termine non dipende da \(\mu\), quindi la sua derivata è zero. Per il secondo usiamo la regola della catena:</p>
+<div class="formula">\[\frac{\partial}{\partial\mu}(x_n-\mu)^2=-2(x_n-\mu)\]</div></div>
+<div class="step"><b>Passaggio 2 — Scriviamo la derivata.</b>
+<div class="formula">\[\frac{\partial\ell}{\partial\mu}=-\frac{1}{2\sigma^2}\sum_{n=1}^{N}\left[-2(x_n-\mu)\right]=\frac{1}{\sigma^2}\sum_{n=1}^{N}(x_n-\mu)\]</div></div>
+<div class="step"><b>Passaggio 3 — Poniamo la derivata uguale a zero.</b>
+<div class="formula">\[\frac{1}{\sigma^2}\sum_{n=1}^{N}(x_n-\mu)=0\]</div>
+<p>Poiché \(\sigma^2\) è positiva, possiamo moltiplicare entrambi i lati per \(\sigma^2\):</p>
+<div class="formula">\[\sum_{n=1}^{N}(x_n-\mu)=0\]</div></div>
+<div class="step"><b>Passaggio 4 — Isoliamo \(\mu\).</b>
+<div class="formula">\[\sum_{n=1}^{N}x_n-\sum_{n=1}^{N}\mu=0\]</div>
+<p>La somma di \(N\) copie di \(\mu\) è \(N\mu\):</p>
+<div class="formula">\[\sum_{n=1}^{N}x_n-N\mu=0\quad\Longrightarrow\quad\hat\mu_{ML}=\frac{1}{N}\sum_{n=1}^{N}x_n\]</div></div>
+<div class="definition"><b>Risultato da ricordare:</b> la stima di massima likelihood della media di una gaussiana è la media aritmetica dei dati osservati.</div>
+</section>
+
+<section class="card" id="sec10"><div class="tag">10 · Seconda derivazione</div><h2>Stima MLE della varianza</h2>
+<p>Ora stimiamo \(\sigma^2\). Per rendere più leggibile il calcolo, chiamiamo \(v=\sigma^2\). Il log-likelihood diventa:</p>
+<div class="formula">\[\ell(\mu,v)=-\frac{N}{2}\log(2\pi v)-\frac{1}{2v}\sum_{n=1}^{N}(x_n-\mu)^2\]</div>
+<p>Consideriamo la derivata rispetto a \(v\), mantenendo \(\mu\) fissata al valore stimato:</p>
+<div class="step"><b>Passaggio 1 — Deriviamo il primo termine.</b>
+<div class="formula">\[\frac{\partial}{\partial v}\left[-\frac{N}{2}\log(2\pi v)\right]=-\frac{N}{2v}\]</div></div>
+<div class="step"><b>Passaggio 2 — Deriviamo il secondo termine.</b>
+<p>La somma degli scarti quadratici non dipende da \(v\). La derivata di \(v^{-1}\) è \(-v^{-2}\):</p>
+<div class="formula">\[\frac{\partial}{\partial v}\left[-\frac{1}{2v}\sum_n(x_n-\mu)^2\right]=\frac{1}{2v^2}\sum_n(x_n-\mu)^2\]</div></div>
+<div class="step"><b>Passaggio 3 — Sommiamo e poniamo uguale a zero.</b>
+<div class="formula">\[-\frac{N}{2v}+\frac{1}{2v^2}\sum_n(x_n-\mu)^2=0\]</div></div>
+<div class="step"><b>Passaggio 4 — Risolviamo.</b>
+<p>Moltiplichiamo per \(2v^2\):</p>
+<div class="formula">\[-Nv+\sum_n(x_n-\mu)^2=0\]</div>
+<p>Quindi:</p>
+<div class="formula">\[\hat v_{ML}=\hat\sigma^2_{ML}=\frac{1}{N}\sum_{n=1}^{N}(x_n-\hat\mu_{ML})^2\]</div></div>
+<div class="warning"><b>Attenzione a N e N−1.</b> La MLE della varianza gaussiana divide per \(N\). La varianza campionaria non distorta divide per \(N-1\). Non sono la stessa formula: la prima massimizza la likelihood del modello gaussiano; la seconda corregge il bias dello stimatore campionario sotto le ipotesi usuali.</div>
+</section>
+
+<section class="card" id="sec11"><div class="tag">11 · Esempio completo</div><h2>Calcoliamo media e varianza MLE a mano</h2>
+<p>Consideriamo il piccolo dataset:</p>
+<div class="formula">\[x_1=1,\quad x_2=2,\quad x_3=3,\quad x_4=4,\quad x_5=5\]</div>
+<div class="step"><b>1. Calcoliamo la media.</b>
+<div class="formula">\[\hat\mu_{ML}=\frac{1+2+3+4+5}{5}=\frac{15}{5}=3\]</div></div>
+<div class="step"><b>2. Calcoliamo gli scarti dalla media.</b>
+<table><tr><th>Dato</th><th>Scarto \(x_n-3\)</th><th>Scarto al quadrato</th></tr><tr><td>1</td><td>−2</td><td>4</td></tr><tr><td>2</td><td>−1</td><td>1</td></tr><tr><td>3</td><td>0</td><td>0</td></tr><tr><td>4</td><td>1</td><td>1</td></tr><tr><td>5</td><td>2</td><td>4</td></tr><tr><th>Totale</th><th>0</th><th>10</th></tr></table></div>
+<div class="step"><b>3. Calcoliamo la varianza MLE.</b>
+<div class="formula">\[\hat\sigma^2_{ML}=\frac{4+1+0+1+4}{5}=\frac{10}{5}=2\]</div></div>
+<div class="step"><b>4. Calcoliamo la deviazione standard.</b>
+<div class="formula">\[\hat\sigma_{ML}=\sqrt{2}\approx1.414\]</div></div>
+<p>Il modello stimato è quindi una gaussiana con media 3 e varianza 2.</p>
+<div class="example"><h4>Confronto con la varianza non distorta</h4><p>Con gli stessi dati, la varianza campionaria non distorta sarebbe \(10/(5-1)=2.5\). La MLE restituisce 2 perché divide per \(N\), non per \(N-1\).</p></div>
+</section>
+
+<section class="card" id="sec12"><div class="tag">12 · Approfondimento</div><h2>Distribuzioni marginali e condizionate</h2>
+<p>Una proprietà importante della distribuzione gaussiana multivariata è che le sue distribuzioni marginali e condizionate sono ancora gaussiane. È utile quando osserviamo solo alcune feature o vogliamo descrivere una variabile sapendo il valore di un'altra.</p>
+<p>Dividiamo il vettore in due gruppi di variabili, \(X_a\) e \(X_b\), e dividiamo media e covarianza in blocchi corrispondenti. La media condizionata di \(X_a\), dato \(X_b=x_b\), è:</p>
+<div class="formula">\[\boldsymbol{\mu}_{a\mid b}=\boldsymbol{\mu}_a+\boldsymbol{\Sigma}_{ab}\boldsymbol{\Sigma}_{bb}^{-1}(\mathbf{x}_b-\boldsymbol{\mu}_b)\]</div>
+<p>Il significato intuitivo è che la stima della prima variabile parte dalla sua media e viene corretta in base a quanto la seconda variabile si discosta dalla propria media. La correzione dipende dalla covarianza tra i due gruppi.</p>
+<div class="example"><h4>Un caso da capire senza calcoli pesanti</h4><p>Se due variabili hanno covarianza positiva, osservare un valore di \(X_b\) sopra la sua media tende a spostare verso l'alto anche la media condizionata di \(X_a\). Se la covarianza è negativa, la correzione tende nella direzione opposta.</p></div>
+<p class="small">Questa proprietà completa l'interpretazione della gaussiana multivariata e prepara gli usi dei modelli probabilistici nelle lezioni successive.</p>
+</section>
+
+<section class="card" id="exercises"><div class="tag">Allenamento</div><h2>Esercizi svolti e proposti</h2>
+<h3>Esercizio 1 — Interpretare i parametri</h3><p>Due gaussiane hanno la stessa media \(\mu=5\), ma deviazioni standard rispettivamente 1 e 3. Quale è più larga?</p><button onclick="toggleAnswer('a1')">Mostra soluzione</button><div class="answer" id="a1">La seconda. Una deviazione standard più grande significa maggiore dispersione: la campana è più larga e più bassa al centro, mantenendo area totale uguale a 1.</div>
+<h3>Esercizio 2 — Media e varianza MLE</h3><p>Per i dati 2, 2, 4, 4, calcola media e varianza MLE.</p><button onclick="toggleAnswer('a2')">Mostra soluzione</button><div class="answer" id="a2">Media: (2+2+4+4)/4 = 3. Scarti: −1, −1, 1, 1. Quadrati: 1, 1, 1, 1. Varianza MLE: 4/4 = 1.</div>
+<h3>Esercizio 3 — Covarianza</h3><p>Se una matrice di covarianza è diagonale, che cosa puoi concludere per una distribuzione gaussiana?</p><button onclick="toggleAnswer('a3')">Mostra soluzione</button><div class="answer" id="a3">Le componenti sono incorrelate e, nel caso gaussiano, anche indipendenti.</div>
+<h3>Esercizio 4 — N oppure N−1?</h3><p>Perché la formula MLE della varianza usa N al denominatore?</p><button onclick="toggleAnswer('a4')">Mostra soluzione</button><div class="answer" id="a4">Perché deriva direttamente dalla massimizzazione della likelihood gaussiana rispetto alla varianza. La correzione N−1 riguarda lo stimatore non distorto della varianza campionaria, che è un criterio diverso.</div>
+</section>
+
+<section class="card quiz" id="quiz"><div class="tag">Autoverifica</div><h2>Quiz di comprensione</h2>
+<div class="q" data-a="b" data-e="La varianza controlla la dispersione; la deviazione standard ne è la radice quadrata."><p><b>1.</b> Quale parametro controlla la dispersione della gaussiana?</p><label><input type="radio" name="q1" value="a"> La media</label><label><input type="radio" name="q1" value="b"> La varianza</label><label><input type="radio" name="q1" value="c"> Il numero di osservazioni</label></div>
+<div class="q" data-a="a" data-e="La densità in un punto non è la probabilità di quel singolo valore. La probabilità si ottiene integrando su un intervallo."><p><b>2.</b> Per una variabile continua, la densità in x è:</p><label><input type="radio" name="q2" value="a"> Non necessariamente una probabilità</label><label><input type="radio" name="q2" value="b"> Sempre compresa tra 0 e 1</label><label><input type="radio" name="q2" value="c"> La probabilità di osservare esattamente x</label></div>
+<div class="q" data-a="c" data-e="Il logaritmo è strettamente crescente e quindi conserva il punto di massimo."><p><b>3.</b> Perché massimizzare il log-likelihood dà lo stesso risultato della likelihood?</p><label><input type="radio" name="q3" value="a"> Perché il log elimina i dati</label><label><input type="radio" name="q3" value="b"> Perché il log trasforma i prodotti in medie</label><label><input type="radio" name="q3" value="c"> Perché il log è strettamente crescente</label></div>
+<div class="q" data-a="b" data-e="La MLE della varianza gaussiana usa N; N−1 è la correzione per lo stimatore campionario non distorto."><p><b>4.</b> Quale denominatore compare nella varianza MLE gaussiana?</p><label><input type="radio" name="q4" value="a"> N−1</label><label><input type="radio" name="q4" value="b"> N</label><label><input type="radio" name="q4" value="c"> N+1</label></div>
+<div class="q" data-a="a" data-e="Gli autovettori indicano le direzioni principali e gli autovalori la varianza lungo quelle direzioni."><p><b>5.</b> Nella covarianza, che cosa rappresentano gli autovalori?</p><label><input type="radio" name="q5" value="a"> La varianza lungo le direzioni principali</label><label><input type="radio" name="q5" value="b"> Il numero di feature</label><label><input type="radio" name="q5" value="c"> I valori medi delle feature</label></div>
+<button onclick="gradeQuiz()">Correggi il quiz</button><div class="answer" id="quizResult"></div>
+</section>
+
+<section class="card" id="check"><div class="tag">Prima di andare avanti</div><h2>Checklist: sai davvero il Capitolo 3?</h2>
+<div id="checklist">
+<label class="check"><input type="checkbox"> So spiegare che cosa significa stimare una densità.</label>
+<label class="check"><input type="checkbox"> So distinguere probabilità e densità nel caso continuo.</label>
+<label class="check"><input type="checkbox"> So interpretare media, varianza e deviazione standard nella gaussiana.</label>
+<label class="check"><input type="checkbox"> So leggere la formula della gaussiana univariata.</label>
+<label class="check"><input type="checkbox"> So spiegare il ruolo della matrice di covarianza.</label>
+<label class="check"><input type="checkbox"> So interpretare ellissi, autovettori e autovalori.</label>
+<label class="check"><input type="checkbox"> So spiegare la distanza di Mahalanobis.</label>
+<label class="check"><input type="checkbox"> So costruire likelihood e log-likelihood per dati indipendenti.</label>
+<label class="check"><input type="checkbox"> So derivare la media MLE senza guardare gli appunti.</label>
+<label class="check"><input type="checkbox"> So derivare la varianza MLE e spiegare N rispetto a N−1.</label>
+</div><p class="small" id="checkCount">0/10 obiettivi spuntati.</p>
+</section>
+<footer class="small" style="text-align:center;padding:20px">ML Academy · Lecture 03 · Materiale di studio integrativo. Verifica sempre definizioni e notazione con le slide e le esercitazioni ufficiali.</footer>
+</div>
+<script>
+function toggleAnswer(id){document.getElementById(id).classList.toggle('show')}
+function gradeQuiz(){const qs=[...document.querySelectorAll('#quiz .q')];let score=0,html='';qs.forEach((q,i)=>{const v=q.querySelector('input:checked')?.value;const ok=v===q.dataset.a;if(ok)score++;html+='<p><b>'+(i+1)+'. '+(ok?'<span class="good">Corretto</span>':'<span class="bad">Da rivedere</span>')+'</b> — '+q.dataset.e+'</p>'});const box=document.getElementById('quizResult');box.innerHTML='<h3>Risultato: '+score+'/'+qs.length+'</h3>'+html;box.classList.add('show')}
+function drawGaussian(){const c=document.getElementById('gaussChart');if(!c)return;const ctx=c.getContext('2d'),w=c.width,h=c.height,mu=+document.getElementById('mu').value,s=+document.getElementById('sigma').value;document.getElementById('muVal').textContent=mu.toFixed(1);document.getElementById('sigmaVal').textContent=s.toFixed(1);ctx.clearRect(0,0,w,h);ctx.strokeStyle='#40516b';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(40,18);ctx.lineTo(40,h-34);ctx.lineTo(w-15,h-34);ctx.stroke();ctx.fillStyle='#a9bad2';ctx.font='15px system-ui';ctx.fillText('Densità',8,18);ctx.fillText('x',w-18,h-10);const xmin=-7,xmax=7,ymax=1.05;ctx.strokeStyle='#6de0d0';ctx.lineWidth=4;ctx.beginPath();for(let i=0;i<=500;i++){const x=xmin+(xmax-xmin)*i/500,y=Math.exp(-.5*Math.pow((x-mu)/s,2))/(s*Math.sqrt(2*Math.PI)),X=40+(x-xmin)/(xmax-xmin)*(w-60),Y=h-34-y/ymax*(h-62);if(i===0)ctx.moveTo(X,Y);else ctx.lineTo(X,Y)}ctx.stroke();const X0=40+(mu-xmin)/(xmax-xmin)*(w-60);ctx.setLineDash([6,5]);ctx.strokeStyle='#f2cb78';ctx.beginPath();ctx.moveTo(X0,20);ctx.lineTo(X0,h-34);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#f2cb78';ctx.fillText('μ = '+mu.toFixed(1),Math.min(w-100,Math.max(45,X0+8)),36)}
+function drawEllipse(){const c=document.getElementById('ellipseChart');if(!c)return;const ctx=c.getContext('2d'),w=c.width,h=c.height,r=+document.getElementById('rho').value;document.getElementById('rhoVal').textContent=r.toFixed(2);ctx.clearRect(0,0,w,h);const cx=w/2,cy=h/2,scale=80;ctx.strokeStyle='#40516b';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(35,cy);ctx.lineTo(w-25,cy);ctx.moveTo(cx,15);ctx.lineTo(cx,h-15);ctx.stroke();ctx.strokeStyle='#6de0d0';ctx.lineWidth=3;for(const k of [1,2,3]){ctx.beginPath();for(let i=0;i<=360;i++){const t=i*Math.PI/180,a=k*Math.sqrt(1+r)*Math.cos(t)/Math.sqrt(2),b=k*Math.sqrt(1-r)*Math.sin(t)/Math.sqrt(2),x=cx+scale*(a+b),y=cy-scale*(a-b);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.closePath();ctx.stroke()}ctx.fillStyle='#a9bad2';ctx.font='14px system-ui';ctx.fillText('ρ = '+r.toFixed(2),18,25)}
+document.getElementById('mu').addEventListener('input',drawGaussian);document.getElementById('sigma').addEventListener('input',drawGaussian);document.getElementById('rho').addEventListener('input',drawEllipse);drawGaussian();drawEllipse();
+document.querySelectorAll('#checklist input').forEach(x=>x.addEventListener('change',()=>{const n=document.querySelectorAll('#checklist input:checked').length;document.getElementById('checkCount').textContent=n+'/10 obiettivi spuntati.'}));
+</script></body></html>
