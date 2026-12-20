@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Capitolo 5 · Probability Density Estimation III | ML Academy</title>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],packages:{'[+]':['ams']},tags:'ams'},chtml:{scale:1.05}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style>
+:root{--bg:#08111f;--panel:#111e31;--line:#2b405e;--txt:#edf4ff;--muted:#a9bad2;--blue:#8db8ff;--cyan:#6de0d0;--gold:#f2cb78;--green:#8ce0ad;--red:#ff9c9c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.8 system-ui,sans-serif}.wrap{max-width:1120px;margin:auto;padding:24px 20px 90px}.hero,.card{background:var(--panel);border:1px solid var(--line);border-radius:16px}.hero{padding:28px;background:linear-gradient(130deg,#172e4d,#101b2c)}.card{padding:22px;margin:18px 0}.tag{color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}h1{font-size:clamp(30px,5vw,48px);line-height:1.13;margin:8px 0}h2{font-size:27px;color:var(--blue);margin:8px 0 14px}h3{font-size:21px;color:var(--cyan);margin:28px 0 8px}h4{color:var(--gold);margin:8px 0}p{margin:10px 0}.muted,.small{color:var(--muted)}.small{font-size:13px}.formula{background:#07101d;border:1px solid #304663;border-radius:12px;padding:14px 17px;margin:14px 0;overflow-x:auto}.formula mjx-container[display=true]{overflow-x:auto;overflow-y:hidden}.definition,.warning,.intuition{padding:13px 16px;margin:14px 0;border-radius:0 10px 10px 0;background:#10253a;border-left:3px solid var(--cyan)}.warning{border-left-color:var(--gold);background:#292519}.example{border:1px solid #40516b;background:#0d1929;border-radius:12px;padding:16px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.grid .card{margin:0}table{width:100%;border-collapse:collapse;margin:14px 0}td,th{border:1px solid var(--line);padding:9px;text-align:left}th{color:var(--cyan)}button{background:#24466e;color:white;border:1px solid #52749d;border-radius:9px;padding:9px 14px;cursor:pointer;font-weight:650}button:hover{background:#315c8d}input[type=range]{width:100%;accent-color:var(--cyan)}.answer{display:none;padding:13px;margin-top:10px;background:#132a3c;border-radius:9px;border-left:3px solid var(--green)}.answer.show{display:block}.quiz label{display:block;padding:7px}.good{color:var(--green)}.bad{color:var(--red)}canvas{width:100%;height:300px;background:#07101d;border:1px solid var(--line);border-radius:10px}.toc{display:flex;flex-wrap:wrap;gap:8px}.toc a{color:#c5d6ef;text-decoration:none;background:#172b45;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px}.toc a:hover{background:#24466e}.check{padding:7px 0;border-bottom:1px solid var(--line)}@media(max-width:700px){.grid{grid-template-columns:1fr}.wrap{padding:14px 12px 60px}}
+</style>
+</head>
+<body><div class="wrap">
+<a href="index.html" style="color:var(--blue)">← ML Academy</a> · <a href="lessons.html" style="color:var(--blue)">Indice delle lezioni</a>
+<header class="hero"><div class="tag">Lecture 05 · Capitolo di studio approfondito</div><h1>Probability Density Estimation III</h1><p>In questa lezione passiamo dalla stima di densità alla modellazione di distribuzioni con più componenti. Studiamo Gaussian Mixture Models, K-Means ed Expectation-Maximization, seguendo la notazione delle slide del corso.</p><p><b>Obiettivo:</b> saper leggere un MoG, comprendere le variabili latenti, derivare le responsabilità, svolgere E-step e M-step, capire K-Means come caso limite/interpretazione di EM e applicare k-NN alla classificazione bayesiana.</p><p class="small">Riferimento principale: Lecture 5, Probability Density Estimation III, 27.10.2026. Le formule principali qui sotto seguono la notazione delle slide; le note aggiuntive sono indicate esplicitamente.</p></header>
+<section class="card"><h2>Indice</h2><div class="toc">
+<a href="#s1">1. Mixture of Gaussians</a><a href="#s2">2. Variabili latenti</a><a href="#s3">3. K-Means</a><a href="#s4">4. Funzione obiettivo</a><a href="#s5">5. Credit assignment</a><a href="#s6">6. EM algorithm</a><a href="#s7">7. Esempio numerico</a><a href="#s8">8. Singolarità</a><a href="#s9">9. K-Means ed EM</a><a href="#s10">10. Classificazione k-NN</a><a href="#ex">Esercizi</a><a href="#quiz">Quiz</a><a href="#check">Checklist</a>
+</div></section>
+
+<section class="card" id="s1"><div class="tag">1 · Recap dalle slide 14–15</div><h2>Mixture of Gaussians (MoG)</h2>
+<p>Una singola gaussiana può descrivere una nube di dati con una sola regione principale. Se i dati hanno più gruppi o più picchi, possiamo modellare la distribuzione come somma pesata di più gaussiane. Ogni gaussiana è una <b>mixture component</b>; il suo peso dice quanta massa della miscela le viene assegnata.</p>
+<div class="formula">\[p(\mathbf{x}\mid\boldsymbol{\mu})=\sum_{j=1}^{M}p(\mathbf{x}\mid\boldsymbol{\mu}_j)\,p(j)\]</div>
+<p>Le slide indicano i pesi con:</p>
+<div class="formula">\[p(j)=\pi_j,\qquad 0\leq\pi_j\leq1,\qquad\sum_{j=1}^{M}\pi_j=1\]</div>
+<p>Ogni componente è una gaussiana multivariata:</p>
+<div class="formula">\[p(\mathbf{x}\mid\boldsymbol{\mu}_j)=\frac{1}{(2\pi)^{D/2}|\boldsymbol{\Sigma}_j|^{1/2}}\exp\left\{-\frac12(\mathbf{x}-\boldsymbol{\mu}_j)^T\boldsymbol{\Sigma}_j^{-1}(\mathbf{x}-\boldsymbol{\mu}_j)\right\}\]</div>
+<p>Il parametro complessivo della miscela è:</p>
+<div class="formula">\[\boldsymbol{\mu}=(\pi_1,\boldsymbol{\mu}_1,\boldsymbol{\Sigma}_1,\ldots,\pi_M,\boldsymbol{\mu}_M,\boldsymbol{\Sigma}_M)\]</div>
+<table><tr><th>Simbolo</th><th>Significato</th></tr><tr><td>\(M\)</td><td>Numero di componenti gaussiane.</td></tr><tr><td>\(\pi_j\)</td><td>Peso della componente j; i pesi sommano a 1.</td></tr><tr><td>\(\boldsymbol{\mu}_j\)</td><td>Vettore media della componente j.</td></tr><tr><td>\(\boldsymbol{\Sigma}_j\)</td><td>Matrice di covarianza della componente j.</td></tr><tr><td>\(D\)</td><td>Dimensione dello spazio delle osservazioni.</td></tr></table>
+<div class="intuition"><b>Come leggere la formula:</b> per calcolare la densità in \(\mathbf{x}\), calcolo quanto ciascuna gaussiana spiega quel punto e peso il risultato con \(\pi_j\). Le componenti si sovrappongono: un punto può essere plausibilmente generato da più di una componente.</div>
+<h3>1.1 Esempio con due componenti</h3><p>Supponiamo \(M=2\), \(\pi_1=0.3\) e \(\pi_2=0.7\). La densità totale è:</p><div class="formula">\[p(\mathbf{x})=0.3\,p(\mathbf{x}\mid\boldsymbol{\mu}_1)+0.7\,p(\mathbf{x}\mid\boldsymbol{\mu}_2)\]</div><p>La seconda componente contribuisce maggiormente a priori, ma per un punto specifico la prima può comunque avere una likelihood più alta. Il peso \(\pi_j\) non è la probabilità posterior che quel punto appartenga alla componente.</p>
+</section>
+
+<section class="card" id="s2"><div class="tag">2 · Hidden variables</div><h2>Il problema delle assegnazioni nascoste</h2>
+<p>Se osserviamo un punto \(\mathbf{x}_n\), non osserviamo quale componente gaussiana lo abbia generato. L'indice della componente \(j\) è una <b>variabile latente</b> (hidden variable). Se conoscessimo le assegnazioni, potremmo stimare separatamente ogni gaussiana usando i punti assegnati. Ma le assegnazioni sono proprio ciò che non conosciamo.</p>
+<p>Le slide illustrano due casi:</p>
+<ul><li><b>Hard assignment:</b> ogni punto è assegnato a una sola componente (valore 0 oppure 1).</li><li><b>Soft assignment:</b> ogni punto contribuisce a più componenti con pesi probabilistici tra 0 e 1.</li></ul>
+<p>Nel caso di assegnazioni note, la media della componente j è la media pesata dalle assegnazioni \(h(j\mid\mathbf{x}_n)\):</p>
+<div class="formula">\[\boldsymbol{\mu}_j=\frac{\sum_{n=1}^{N}h(j\mid\mathbf{x}_n)\mathbf{x}_n}{\sum_{n=1}^{N}h(j\mid\mathbf{x}_n)}\]</div>
+<p>Questa espressione anticipa l'aggiornamento della media nel M-step. Con assegnazioni hard, \(h\) vale 0 o 1; con assegnazioni soft, è una responsabilità probabilistica.</p>
+<div class="warning"><b>Credit assignment problem:</b> dato un punto \(\mathbf{x}_n\), dobbiamo stabilire quanto “credito” attribuire a ciascuna componente per averlo generato. EM risolve questo problema alternando stima delle responsabilità e aggiornamento dei parametri.</div>
+</section>
+
+<section class="card" id="s3"><div class="tag">3 · K-Means · slide 31</div><h2>K-Means clustering</h2>
+<p>K-Means cerca di dividere \(N\) punti in \(K\) gruppi, rappresentati dai centroidi \(\boldsymbol{\mu}_1,\ldots,\boldsymbol{\mu}_K\). L'algoritmo delle slide è iterativo:</p>
+<ol><li><b>Inizializzazione:</b> scegli \(K\) centroidi arbitrari.</li><li><b>Assegnazione:</b> assegna ogni campione al centroide più vicino.</li><li><b>Aggiornamento:</b> sostituisci ogni centroide con la media dei punti assegnati.</li><li>Ripeti i passi 2 e 3 fino a quando le assegnazioni non cambiano più.</li></ol>
+<p>La distanza usata è la distanza euclidea al quadrato. In due dimensioni, ogni centroide è un punto del piano; in dimensioni maggiori è un vettore.</p>
+<div class="example"><h4>Esempio semplice di aggiornamento</h4><p>Supponiamo che il cluster 1 contenga i punti \((1,1),(3,1),(2,4)\). Il nuovo centroide è la media coordinata per coordinata:</p><div class="formula">\[\boldsymbol{\mu}_1^{new}=\left(\frac{1+3+2}{3},\frac{1+1+4}{3}\right)=(2,2)\]</div><p>Non si sceglie un punto esistente: il centroide può trovarsi in una posizione intermedia.</p></div>
+<div class="warning"><b>Convergenza:</b> K-Means converge in un numero finito di iterazioni a un ottimo locale (con la regola di assegnazione/aggiornamento standard). Il risultato dipende dall'inizializzazione: convergenza non significa aver trovato il miglior clustering globale.</div>
+<h3>3.1 Visualizza l'effetto delle assegnazioni</h3>
+<div class="example"><p class="small">Esperimento illustrativo: due gruppi di punti e due centroidi iniziali. Premi per spostare i centroidi e vedere come cambia la partizione (schema didattico, non dati delle slide).</p><canvas id="clusterCanvas" width="900" height="320"></canvas><button onclick="nextCluster()">Nuova inizializzazione</button><span id="clusterInfo" class="small"></span></div>
+</section>
+
+<section class="card" id="s4"><div class="tag">4 · Obiettivo matematico · slide 33</div><h2>Che cosa minimizza K-Means?</h2>
+<p>Le slide definiscono la funzione obiettivo come somma delle distanze quadratiche tra ogni campione e il centroide del cluster assegnato:</p>
+<div class="formula">\[\boxed{J=\sum_{n=1}^{N}\sum_{k=1}^{K}r_{nk}\|\mathbf{x}_n-\boldsymbol{\mu}_k\|^2}\]</div>
+<p>L'indicatore \(r_{nk}\) è definito così:</p>
+<div class="formula">\[r_{nk}=\begin{cases}1&\text{se }k=\arg\min_j\|\mathbf{x}_n-\boldsymbol{\mu}_j\|^2\\0&\text{altrimenti}\end{cases}\]</div>
+<p>Per ogni punto n, esattamente un valore \(r_{nk}\) è 1 e tutti gli altri sono 0. Perciò la doppia somma seleziona soltanto la distanza dal centroide più vicino.</p>
+<div class="example"><h4>Mini-calcolo</h4><p>Un punto ha distanza quadratica 4 dal centroide 1 e 9 dal centroide 2. Gli indicatori sono \(r_{n1}=1\), \(r_{n2}=0\). Il contributo del punto a \(J\) è \(1\cdot4+0\cdot9=4\).</p></div>
+<p><b>Perché l'algoritmo diminuisce J?</b> Nel passo di assegnazione, dato il centroide, scegliere il più vicino minimizza il contributo di ciascun punto. Nel passo di aggiornamento, dato il gruppo di punti, la media aritmetica minimizza la somma delle distanze quadratiche dal centroide. Quindi ogni passaggio non aumenta J.</p>
+</section>
+
+<section class="card" id="s5"><div class="tag">5 · Credit assignment · slide 40</div><h2>Responsabilità: quanto ogni componente spiega un punto</h2>
+<p>Nel Gaussian Mixture Model, la probabilità che la componente j abbia generato \(\mathbf{x}\), condizionata al punto osservato e ai parametri, è la responsabilità. Per Bayes:</p>
+<div class="formula">\[p(j=1\mid\mathbf{x};\boldsymbol{\mu})=\frac{p(j=1,\mathbf{x}\mid\boldsymbol{\mu})}{p(\mathbf{x}\mid\boldsymbol{\mu})}\]</div>
+<p>La probabilità congiunta al numeratore è:</p>
+<div class="formula">\[p(j=1,\mathbf{x}\mid\boldsymbol{\mu})=p(\mathbf{x}\mid j=1;\boldsymbol{\mu})p(j=1)=p(\mathbf{x}\mid\boldsymbol{\mu}_1)p(j=1)\]</div>
+<p>Per una componente generica j, la responsabilità è quindi:</p>
+<div class="formula">\[\boxed{\gamma_j(\mathbf{x})=p(j\mid\mathbf{x};\boldsymbol{\mu})=\frac{p(\mathbf{x}\mid\boldsymbol{\mu}_j)p(j)}{\sum_{l=1}^{M}p(\mathbf{x}\mid\boldsymbol{\mu}_l)p(l)}}\]</div>
+<p>Con i pesi \(\pi_j\), la stessa formula si scrive sostituendo \(p(j)=\pi_j\). La somma delle responsabilità sul punto è 1:</p><div class="formula">\[\sum_{j=1}^{M}\gamma_j(\mathbf{x})=1\]</div>
+<div class="intuition"><b>Interpretazione:</b> se \(\gamma_1(\mathbf{x})=0.9\), il modello attribuisce il 90% della responsabilità alla prima componente e il 10% alle altre componenti complessivamente. Non significa che la componente 1 sia certamente quella vera: è un'assegnazione probabilistica.</div>
+</section>
+
+<section class="card" id="s6"><div class="tag">6 · Expectation-Maximization · slide 44</div><h2>EM: alternare assegnazioni soft e stima dei parametri</h2>
+<p>EM (Expectation-Maximization) è un algoritmo iterativo per stimare i parametri quando il modello contiene variabili latenti. Nelle slide:</p>
+<ul><li><b>E-step:</b> assegna soft ogni campione alle componenti, calcolando le responsabilità \(\gamma_j(\mathbf{x}_n)\).</li><li><b>M-step:</b> ristima i parametri di ciascuna componente usando le responsabilità come pesi.</li></ul>
+<h3>6.1 E-step</h3>
+<div class="formula">\[\gamma_j(\mathbf{x}_n)=\frac{p(\mathbf{x}_n\mid\boldsymbol{\mu}_j)\,p(j)}{\sum_{l=1}^{M}p(\mathbf{x}_n\mid\boldsymbol{\mu}_l)\,p(l)}\]</div>
+<p>Questa è una probabilità per ogni coppia campione-componente. Le responsabilità vengono calcolate usando i parametri correnti; non si aggiornano ancora medie o covarianze in questo passo.</p>
+<h3>6.2 M-step: numero effettivo di campioni e pesi</h3>
+<p>Le slide chiamano \(\hat N_j\) il numero “soft” di campioni assegnati alla componente j:</p>
+<div class="formula">\[\hat N_j\leftarrow\sum_{n=1}^{N}\gamma_j(\mathbf{x}_n)\]</div>
+<p>Il nuovo peso della componente:</p>
+<div class="formula">\[\boxed{\hat\pi_j^{new}\leftarrow\frac{\hat N_j}{N}}\]</div>
+<h3>6.3 M-step: media e covarianza</h3>
+<div class="formula">\[\boxed{\hat{\boldsymbol{\mu}}_j^{new}\leftarrow\frac{1}{\hat N_j}\sum_{n=1}^{N}\gamma_j(\mathbf{x}_n)\mathbf{x}_n}\]</div>
+<div class="formula">\[\boxed{\hat{\boldsymbol{\Sigma}}_j^{new}\leftarrow\frac{1}{\hat N_j}\sum_{n=1}^{N}\gamma_j(\mathbf{x}_n)(\mathbf{x}_n-\hat{\boldsymbol{\mu}}_j^{new})(\mathbf{x}_n-\hat{\boldsymbol{\mu}}_j^{new})^T}\]</div>
+<p>La covarianza misura dispersione e orientamento della componente. È una matrice \(D\times D\), simmetrica e semidefinita positiva (in condizioni numeriche ideali). La media aggiornata va usata nella formula della covarianza.</p>
+<div class="warning"><b>Attenzione agli indici:</b> nelle slide la lettera \(j\) identifica la componente, \(n\) il campione, e \(N\) il numero totale di campioni. \(\hat N_j\) è un conteggio effettivo pesato, non il numero intero di punti assegnati con hard assignment.</div>
+<h3>6.4 Perché si chiama Expectation-Maximization?</h3>
+<p>Expectation: si calcolano le aspettative delle variabili latenti, qui rappresentate dalle responsabilità. Maximization: si aggiornano i parametri per massimizzare la likelihood attesa dei dati completi. Si ripete fino a quando la likelihood non migliora più in modo significativo o si raggiunge un criterio di arresto.</p>
+</section>
+
+<section class="card" id="s7"><div class="tag">7 · Esempio numerico svolto</div><h2>Un E-step e un M-step con due componenti</h2>
+<p>Per rendere i calcoli leggibili, consideriamo quattro punti scalari \(x_1=0,x_2=2,x_3=8,x_4=10\), e supponiamo che l'E-step abbia prodotto queste responsabilità (sono valori didattici assegnati, non il risultato di una gaussiana specifica):</p>
+<table><tr><th>Punto</th><th>\(\gamma_1(x_n)\)</th><th>\(\gamma_2(x_n)\)</th></tr><tr><td>0</td><td>0.9</td><td>0.1</td></tr><tr><td>2</td><td>0.8</td><td>0.2</td></tr><tr><td>8</td><td>0.2</td><td>0.8</td></tr><tr><td>10</td><td>0.1</td><td>0.9</td></tr></table>
+<p>Sommiamo i pesi della prima componente:</p><div class="formula">\[\hat N_1=0.9+0.8+0.2+0.1=2\]</div>
+<p>Per la seconda:</p><div class="formula">\[\hat N_2=0.1+0.2+0.8+0.9=2\]</div>
+<p>Nuovi pesi:</p><div class="formula">\[\hat\pi_1^{new}=\frac{2}{4}=0.5,\qquad\hat\pi_2^{new}=0.5\]</div>
+<p>Nuova media della prima componente:</p><div class="formula">\[\hat\mu_1^{new}=\frac{0.9(0)+0.8(2)+0.2(8)+0.1(10)}{2}=\frac{3.4}{2}=1.7\]</div>
+<p>Nuova media della seconda:</p><div class="formula">\[\hat\mu_2^{new}=\frac{0.1(0)+0.2(2)+0.8(8)+0.9(10)}{2}=\frac{16.6}{2}=8.3\]</div>
+<p>Questo mostra il senso del soft assignment: i punti contribuiscono a entrambe le componenti, ma con pesi diversi. Il M-step non assegna brutalmente ogni punto a un solo cluster.</p>
+</section>
+
+<section class="card" id="s8"><div class="tag">8 · Problemi numerici · slide 46–47</div><h2>Singolarità, inizializzazione e convergenza</h2>
+<p>Le slide avvertono che una componente gaussiana può collassare su un singolo punto. Se la media di una componente coincide con un dato e la sua varianza tende a zero, la densità gaussiana in quel punto può crescere senza limite: la likelihood può diventare illimitata.</p>
+<p>Nel caso isotropo \(\boldsymbol{\Sigma}_j=\sigma_j^2 I\), la densità nel centro della gaussiana è proporzionale a:</p>
+<div class="formula">\[p(\mathbf{x}_n\mid\mathbf{x}_n,\sigma_j^2 I)=\frac{1}{(2\pi\sigma_j^2)^{D/2}}\]</div>
+<p>Quando \(\sigma_j\to0\), il valore tende a infinito. Per questo occorre regolarizzare e impedire covarianze degeneri. Le slide suggeriscono di imporre una larghezza minima; ad esempio, nella matrice inversa usare:</p>
+<div class="formula">\[(\boldsymbol{\Sigma}+\sigma_{\min}I)^{-1}\]</div>
+<p>Un secondo problema è l'inizializzazione: EM è sensibile ai parametri iniziali e converge a un ottimo locale. La strategia suggerita nelle slide è inizializzare con K-Means:</p>
+<ol><li>Eseguire K-Means più volte con inizializzazioni diverse (le slide indicano, ad esempio, 10–100 ripetizioni).</li><li>Scegliere il risultato con errore \(J\) più basso.</li><li>Usare le medie dei cluster per inizializzare \(\boldsymbol{\mu}_j\).</li><li>Usare le covarianze campionarie dei punti associati per inizializzare \(\boldsymbol{\Sigma}_j\).</li></ol>
+<div class="warning"><b>Convergenza non significa ottimo globale.</b> EM migliora la likelihood (o non la diminuisce, in condizioni ideali), ma può fermarsi in un massimo locale. Anche il risultato dipende dall'inizializzazione.</div>
+</section>
+
+<section class="card" id="s9"><div class="tag">9 · Interpretazione · slide 48–51</div><h2>Perché K-Means è collegato a EM?</h2>
+<p>Le slide interpretano K-Means come una forma di stima di un Gaussian Mixture Model con EM quando le covarianze delle \(K\) gaussiane sono tutte fissate a una matrice isotropa comune:</p>
+<div class="formula">\[\boldsymbol{\Sigma}_j=\sigma^2 I\]</div>
+<p>con \(\sigma^2\) piccolo e fissato. In questa situazione, la componente più probabile coincide con quella il cui centroide è più vicino, perché tutte le gaussiane hanno la stessa forma e la stessa dispersione. L'E-step tende quindi ad assegnazioni hard; il M-step aggiorna le medie dei gruppi.</p>
+<table><tr><th>K-Means</th><th>EM per MoG</th></tr><tr><td>Assegnazione hard: \(r_{nk}\in\{0,1\}\)</td><td>Assegnazione soft: \(\gamma_j(\mathbf{x}_n)\in[0,1]\)</td></tr><tr><td>Centroidi</td><td>Medie delle gaussiane</td></tr><tr><td>Minimizza somma distanze quadratiche \(J\)</td><td>Massimizza likelihood della miscela</td></tr><tr><td>Non stima covarianze</td><td>Stima anche covarianze e pesi</td></tr></table>
+<div class="intuition"><b>Da ricordare:</b> K-Means non è identico al GMM generale. È collegato al caso particolare con gaussiane sferiche di uguale varianza, e con assegnazioni sostanzialmente hard nel limite di varianza piccola.</div>
+</section>
+
+<section class="card" id="s10"><div class="tag">10 · Bayes classifier · slide 52–54</div><h2>Classificazione bayesiana con k-NN</h2>
+<p>Una volta stimati likelihood e prior, Bayes fornisce la probabilità posterior della classe:</p>
+<div class="formula">\[p(C_j\mid\mathbf{x})=\frac{p(\mathbf{x}\mid C_j)p(C_j)}{p(\mathbf{x})}\]</div>
+<p>La decisione MAP sceglie la classe con posterior più alta. Le slide mostrano come stimare i termini con k-NN. Attenzione: qui \(K\) è il numero di vicini, mentre \(N_j\) è il numero di esempi della classe j nell'intero training set; \(K_j\) è il numero di vicini tra i \(K\) che appartengono alla classe j.</p>
+<div class="formula">\[p(\mathbf{x})\approx\frac{K}{NV}\]</div>
+<div class="formula">\[p(\mathbf{x}\mid C_j)\approx\frac{K_j}{N_jV}\]</div>
+<div class="formula">\[p(C_j)\approx\frac{N_j}{N}\]</div>
+<p>Sostituendo nella regola di Bayes, come nelle slide:</p>
+<div class="formula">\[\boxed{p(C_j\mid\mathbf{x})\approx\frac{K_jN_jNV}{N_jVN K}=\frac{K_j}{K}}\]</div>
+<p>Quindi il classificatore k-NN assegna al punto la classe che compare più spesso tra i suoi \(K\) vicini. La probabilità posterior stimata è la frazione di vicini appartenenti alla classe j.</p>
+<div class="example"><h4>Esempio</h4><p>Se scegliamo \(K=5\) vicini e 4 appartengono alla classe A, allora \(p(A\mid\mathbf{x})\approx4/5=0.8\). Se 1 appartiene alla classe B, \(p(B\mid\mathbf{x})\approx1/5=0.2\). La decisione MAP è A.</p></div>
+</section>
+
+<section class="card" id="ex"><div class="tag">Allenamento</div><h2>Esercizi con soluzione</h2>
+<div class="example"><h4>1. Pesi della miscela</h4><p>Un MoG ha tre componenti con \(\pi_1=0.2\), \(\pi_2=0.5\). Trova \(\pi_3\).</p><button onclick="toggle('a1')">Mostra soluzione</button><div class="answer" id="a1">\(\pi_1+\pi_2+\pi_3=1\), quindi \(\pi_3=1-0.2-0.5=0.3\).</div></div>
+<div class="example"><h4>2. Obiettivo K-Means</h4><p>Un punto ha distanze quadratiche 2, 5 e 3 da tre centroidi. Quale contributo dà a J?</p><button onclick="toggle('a2')">Mostra soluzione</button><div class="answer" id="a2">Viene assegnato al primo centroide, quindi il contributo è 2.</div></div>
+<div class="example"><h4>3. Responsabilità</h4><p>Per un punto, i contributi non normalizzati \(\pi_jp(\mathbf{x}\mid\mu_j)\) sono 0.6 e 0.4. Calcola le responsabilità.</p><button onclick="toggle('a3')">Mostra soluzione</button><div class="answer" id="a3">La somma è 1, quindi \(\gamma_1=0.6\) e \(\gamma_2=0.4\).</div></div>
+<div class="example"><h4>4. M-step</h4><p>Due punti \(x_1=1,x_2=5\) hanno responsabilità per la componente 1 pari a 0.75 e 0.25. Calcola \(\hat N_1\) e la nuova media.</p><button onclick="toggle('a4')">Mostra soluzione</button><div class="answer" id="a4">\(\hat N_1=0.75+0.25=1\). La media è \((0.75\cdot1+0.25\cdot5)/1=2\).</div></div>
+<div class="example"><h4>5. k-NN Bayes</h4><p>Tra \(K=8\) vicini, \(K_j=3\) appartengono alla classe j. Qual è la posterior stimata?</p><button onclick="toggle('a5')">Mostra soluzione</button><div class="answer" id="a5">\(p(C_j\mid\mathbf{x})\approx K_j/K=3/8=0.375\).</div></div>
+</section>
+
+<section class="card quiz" id="quiz"><div class="tag">Autoverifica</div><h2>Quiz di comprensione</h2>
+<div class="q" data-a="b" data-e="I pesi di miscela sono probabilità e devono sommare a 1."><p><b>1.</b> Quale vincolo devono rispettare i pesi di un MoG?</p><label><input type="radio" name="q1" value="a"> Devono essere tutti uguali</label><label><input type="radio" name="q1" value="b"> Devono essere non negativi e sommare a 1</label><label><input type="radio" name="q1" value="c"> Devono sommare a N</label></div>
+<div class="q" data-a="a" data-e="K-Means assegna ogni punto al centroide più vicino e poi aggiorna i centroidi come medie."><p><b>2.</b> Qual è l'ordine dei due passi iterativi di K-Means?</p><label><input type="radio" name="q2" value="a"> Assegnazione al centroide più vicino, poi aggiornamento delle medie</label><label><input type="radio" name="q2" value="b"> Aggiornamento delle covarianze, poi calcolo dei posterior</label><label><input type="radio" name="q2" value="c"> Calcolo delle prior, poi stima della likelihood</label></div>
+<div class="q" data-a="c" data-e="La responsabilità è il posterior della componente dato il punto osservato."><p><b>3.</b> Che cosa rappresenta \(\gamma_j(\mathbf{x})\)?</p><label><input type="radio" name="q3" value="a"> La distanza dal centroide j</label><label><input type="radio" name="q3" value="b"> Il peso a priori della componente j</label><label><input type="radio" name="q3" value="c"> La probabilità posterior che la componente j abbia generato x</label></div>
+<div class="q" data-a="b" data-e="Nel M-step, le responsabilità sono usate come pesi per aggiornare i parametri."><p><b>4.</b> Che cosa viene aggiornato nel M-step di un MoG?</p><label><input type="radio" name="q4" value="a"> Solo il numero totale N</label><label><input type="radio" name="q4" value="b"> Pesi, medie e covarianze delle componenti</label><label><input type="radio" name="q4" value="c"> Le etichette vere del dataset</label></div>
+<div class="q" data-a="a" data-e="La stima k-NN nelle slide si semplifica in K_j/K."><p><b>5.</b> Con K=10 vicini e K_j=7 vicini della classe j, qual è la posterior stimata?</p><label><input type="radio" name="q5" value="a"> 0.7</label><label><input type="radio" name="q5" value="b"> 0.3</label><label><input type="radio" name="q5" value="c"> 7</label></div>
+<button onclick="grade()">Correggi il quiz</button><div class="answer" id="result"></div>
+</section>
+<section class="card" id="check"><div class="tag">Controllo finale</div><h2>Checklist: sai davvero fare queste cose?</h2>
+<div class="check">□ So spiegare che cosa rappresentano pesi, medie e covarianze in un MoG.</div>
+<div class="check">□ So distinguere assegnazioni hard e soft.</div>
+<div class="check">□ So scrivere e interpretare l'obiettivo J di K-Means e l'indicatore r_nk.</div>
+<div class="check">□ So derivare la responsabilità con Bayes.</div>
+<div class="check">□ So spiegare E-step, M-step e il significato di N-hat_j.</div>
+<div class="check">□ So calcolare un aggiornamento di peso e media nel M-step.</div>
+<div class="check">□ So spiegare singolarità, inizializzazione e ottimi locali di EM.</div>
+<div class="check">□ So spiegare il collegamento tra K-Means ed EM.</div>
+<div class="check">□ So derivare la regola k-NN Bayesiana K_j/K.</div>
+</section>
+<p class="small">Fine del Capitolo 5 · Le formule principali sono state trascritte seguendo la Lecture 5. Gli esempi numerici aggiuntivi sono didattici e sono indicati come tali.</p>
+</div>
+<script>
+function toggle(id){document.getElementById(id).classList.toggle('show')}
+function grade(){const qs=[...document.querySelectorAll('#quiz .q')];let score=0,html='';qs.forEach((q,i)=>{const v=q.querySelector('input:checked')?.value;const ok=v===q.dataset.a;if(ok)score++;html+='<p><b>'+(i+1)+'. '+(ok?'<span class="good">Corretto</span>':'<span class="bad">Da rivedere</span>')+'</b> — '+q.dataset.e+'</p>'});const b=document.getElementById('result');b.innerHTML='<h3>Risultato: '+score+'/'+qs.length+'</h3>'+html;b.classList.add('show')}
+const canvas=document.getElementById('clusterCanvas'),ctx=canvas.getContext('2d');let seed=0;const pts=Array.from({length:42},(_,i)=>{const g=i<21?0:1;return{x:(g?590:290)+(Math.sin(i*12.7)*75)+(Math.cos(i*3.1)*25),y:155+Math.cos(i*8.3)*65+Math.sin(i*2.7)*20}});function draw(){ctx.clearRect(0,0,900,320);ctx.strokeStyle='#253b56';for(let x=0;x<900;x+=50){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,320);ctx.stroke()}let c1={x:250+seed%100,y:110+seed%70},c2={x:600-seed%80,y:210-seed%50};pts.forEach(p=>{const d1=(p.x-c1.x)**2+(p.y-c1.y)**2,d2=(p.x-c2.x)**2+(p.y-c2.y)**2;ctx.fillStyle=d1<d2?'#6de0d0':'#f2cb78';ctx.beginPath();ctx.arc(p.x,p.y,5,0,Math.PI*2);ctx.fill()});[c1,c2].forEach((p,i)=>{ctx.strokeStyle=i?'#f2cb78':'#6de0d0';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(p.x-12,p.y);ctx.lineTo(p.x+12,p.y);ctx.moveTo(p.x,p.y-12);ctx.lineTo(p.x,p.y+12);ctx.stroke()});document.getElementById('clusterInfo').textContent=' Centroidi iniziali variati: '+(seed+1)}function nextCluster(){seed+=17;draw()}draw();
+</script>
+</body></html>
