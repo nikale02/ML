@@ -139,6 +139,12 @@ mjx-container{color:var(--txt)}
 <table><tr><th></th><th>Predetto positivo</th><th>Predetto negativo</th></tr><tr><th>Vero positivo</th><td>\(TP\)</td><td>\(FN\)</td></tr><tr><th>Vero negativo</th><td>\(FP\)</td><td>\(TN\)</td></tr></table>
 <div class="grid"><div class="card"><h4>Recall / Sensibilità / TPR</h4><div class="formula">\[\frac{TP}{TP+FN}\]</div><p>Quota dei positivi reali che troviamo.</p></div><div class="card"><h4>Specificità / TNR</h4><div class="formula">\[\frac{TN}{TN+FP}\]</div><p>Quota dei negativi reali riconosciuti.</p></div><div class="card"><h4>False Positive Rate</h4><div class="formula">\[\frac{FP}{FP+TN}=1-\mathrm{Specificity}\]</div><p>Quota di negativi classificati erroneamente come positivi.</p></div><div class="card"><h4>Precision</h4><div class="formula">\[\frac{TP}{TP+FP}\]</div><p>Quota dei positivi predetti che sono davvero positivi.</p></div></div>
 <p>La curva ROC rappresenta \(\mathrm{TPR}\) in funzione di \(\mathrm{FPR}\) al variare della soglia. Abbassare la soglia tende ad aumentare sia \(\mathrm{TPR}\) sia \(\mathrm{FPR}\). L'\(\mathrm{AUC}\) riassume la capacità di ordinare un positivo casuale sopra un negativo casuale; non sceglie da sola la soglia operativa e non codifica direttamente i costi applicativi.</p>
+<div class="interactive" style="margin-top:22px"><h3>Grafico interattivo: curva ROC e soglia decisionale</h3>
+<p>Ogni punto della curva corrisponde a una soglia diversa. Il cursore seleziona un punto operativo: abbassare la soglia aumenta in genere sia il true positive rate sia il false positive rate.</p>
+<label for="rocThreshold">Soglia del punteggio: <strong id="rocThresholdLabel">0.50</strong></label><input id="rocThreshold" type="range" min="0" max="100" step="1" value="50" style="width:100%">
+<div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:12px 0"><div class="mini"><strong>TPR / Recall</strong><div id="rocTpr">—</div></div><div class="mini"><strong>FPR</strong><div id="rocFpr">—</div></div><div class="mini"><strong>Specificità</strong><div id="rocSpec">—</div></div></div>
+<canvas id="rocCanvas" width="1000" height="520" style="display:block;width:100%;max-width:1000px;height:auto;aspect-ratio:1000/520;background:#07101d;border:1px solid var(--line);border-radius:12px"></canvas>
+<p class="muted">Curva illustrativa costruita da due distribuzioni di punteggi sintetiche. Non rappresenta risultati di un dataset reale; serve a interpretare la relazione tra soglia, sensibilità e falsi positivi.</p></div>
 <div class="warning"><b>Precision e recall non sono intercambiabili.</b> Recall risponde a «quanti positivi reali recupero?». Precision risponde a «quanti dei positivi che segnalo sono corretti?». In classi rare, precision può essere bassa anche con una buona sensibilità.</div>
 <div class="example"><h4>Esempio</h4><p>Con \(TP=40\), \(FN=10\), \(FP=20\) e \(TN=130\): \(\mathrm{Recall}=\frac{40}{50}=0.80\), \(\mathrm{FPR}=\frac{20}{150}\approx0.133\), \(\mathrm{Specificity}\approx0.867\), \(\mathrm{Precision}=\frac{40}{60}\approx0.667\).</p></div>
 </section>
@@ -168,7 +174,24 @@ mjx-container{color:var(--txt)}
 <script>
 function toggle(id){document.getElementById(id).classList.toggle('show')}
 function grade(name,correct,why){const v=document.querySelector('input[name="'+name+'"]:checked');const el=document.getElementById('r'+name.slice(1));el.classList.add('show');el.textContent=v?(v.value===correct?'Corretto. ':'Non corretto. ')+why:'Seleziona una risposta. '+why}
+function drawROC(){
+ const cv=document.getElementById('rocCanvas');if(!cv)return;const ctx=cv.getContext('2d'),w=cv.width,h=cv.height,L=86,R=w-42,T=42,B=h-76,px=x=>L+x*(R-L),py=y=>B-y*(B-T);
+ ctx.clearRect(0,0,w,h);ctx.fillStyle='#07101d';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#263c58';ctx.lineWidth=1;
+ for(let i=0;i<=10;i++){let v=i/10;ctx.beginPath();ctx.moveTo(px(v),T);ctx.lineTo(px(v),B);ctx.stroke();ctx.beginPath();ctx.moveTo(L,py(v));ctx.lineTo(R,py(v));ctx.stroke()}
+ ctx.strokeStyle='#9fb2ca';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(L,B);ctx.lineTo(R,B);ctx.moveTo(L,T);ctx.lineTo(L,B);ctx.stroke();
+ ctx.strokeStyle='#73849c';ctx.setLineDash([8,7]);ctx.beginPath();ctx.moveTo(px(0),py(0));ctx.lineTo(px(1),py(1));ctx.stroke();ctx.setLineDash([]);
+ const points=[[0,0],[.025,.20],[.06,.39],[.12,.57],[.21,.72],[.34,.83],[.49,.91],[.67,.96],[.84,.985],[1,1]];
+ function interp(t){for(let i=1;i<points.length;i++){if(t<=points[i][0]){let [x0,y0]=points[i-1],[x1,y1]=points[i],a=(t-x0)/(x1-x0);return y0+a*(y1-y0)}}return 1}
+ const q=+document.getElementById('rocThreshold').value/100,fpr=1-q,tpr=interp(fpr),spec=1-fpr;
+ ctx.strokeStyle='#6de0d0';ctx.lineWidth=5;ctx.beginPath();points.forEach(([x,y],i)=>{if(i===0)ctx.moveTo(px(x),py(y));else ctx.lineTo(px(x),py(y))});ctx.stroke();
+ ctx.fillStyle='rgba(109,224,208,.08)';ctx.beginPath();ctx.moveTo(px(0),py(0));points.forEach(([x,y])=>ctx.lineTo(px(x),py(y)));ctx.lineTo(px(1),py(0));ctx.closePath();ctx.fill();
+ ctx.fillStyle='#f2cb78';ctx.strokeStyle='#07101d';ctx.lineWidth=3;ctx.beginPath();ctx.arc(px(fpr),py(tpr),10,0,Math.PI*2);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#a9bad2';ctx.font='15px system-ui';for(let i=0;i<=10;i++){let v=i/10;ctx.fillText(v.toFixed(1),px(v)-12,B+26);ctx.fillText(v.toFixed(1),L-42,py(v)+5)}
+ ctx.fillText('False Positive Rate (FPR)',R-220,B+54);ctx.save();ctx.translate(24,T+130);ctx.rotate(-Math.PI/2);ctx.fillText('True Positive Rate (TPR)',0,0);ctx.restore();
+ document.getElementById('rocThresholdLabel').textContent=q.toFixed(2);document.getElementById('rocTpr').textContent=(100*tpr).toFixed(1)+'%';document.getElementById('rocFpr').textContent=(100*fpr).toFixed(1)+'%';document.getElementById('rocSpec').textContent=(100*spec).toFixed(1)+'%';
+}
 function updatePrior(){const p=+document.getElementById('prev').value/100;const sens=.90,fpr=.05;const pos=sens*p+fpr*(1-p);const post=sens*p/pos;document.getElementById('prevLabel').textContent=(p*100).toFixed(0)+'%';document.getElementById('postValue').textContent=(post*100).toFixed(2)+'%';document.getElementById('positiveValue').textContent=(pos*100).toFixed(2)+'%';document.getElementById('postBar').style.width=(post*100)+'%';document.getElementById('priorExplain').textContent='Su 10.000 persone: circa '+Math.round(10000*p*sens)+' veri positivi e '+Math.round(10000*(1-p)*fpr)+' falsi positivi.'}
 function updateThreshold(){const fp=+document.getElementById('fp').value,fn=+document.getElementById('fn').value,t=fp/(fp+fn);document.getElementById('fpLabel').textContent=fp;document.getElementById('fnLabel').textContent=fn;document.getElementById('threshold').textContent=(t*100).toFixed(1)+'%';document.getElementById('thresholdBar').style.width=(t*100)+'%';document.getElementById('thresholdText').textContent=fn>fp?'Il falso negativo costa di più: soglia bassa, si segnala più facilmente C₁.':fp>fn?'Il falso positivo costa di più: soglia alta, serve maggiore evidenza per C₁.':'Costi uguali: soglia 0.5.'}
+document.getElementById('rocThreshold').addEventListener('input',drawROC);drawROC();
 document.getElementById('prev').addEventListener('input',updatePrior);document.getElementById('fp').addEventListener('input',updateThreshold);document.getElementById('fn').addEventListener('input',updateThreshold);updatePrior();updateThreshold();
 </script></body></html>
