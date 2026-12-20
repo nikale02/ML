@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ML Academy · Official Python Exercises</title>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],packages:{'[+]':['ams']},tags:'ams'},chtml:{scale:1.08}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style>
+:root{--bg:#08111f;--panel:#111e31;--panel2:#0b1728;--line:#2b405e;--txt:#edf4ff;--muted:#a9bad2;--blue:#8db8ff;--cyan:#6de0d0;--gold:#f2cb78;--green:#8ce0ad}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -15%,#203d68 0,transparent 42%),var(--bg);color:var(--txt);font:16px/1.7 system-ui,sans-serif}.wrap{max-width:1180px;margin:auto;padding:25px 20px 90px}a{color:var(--blue)}.back{display:inline-block;margin-bottom:18px}.hero,.exercise,.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px}.hero{background:linear-gradient(130deg,#172e4d,#101b2c);margin-bottom:20px}.eyebrow{font-size:11px;letter-spacing:.15em;text-transform:uppercase;font-weight:800;color:var(--cyan)}h1{font-size:clamp(32px,5vw,48px);line-height:1.1;margin:7px 0 12px;letter-spacing:-.04em}h2{font-size:26px;margin:5px 0 10px;color:var(--blue)}h3{font-size:18px;color:var(--cyan);margin:23px 0 8px}p{margin:9px 0}.muted{color:var(--muted)}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0}.card{background:#101b2d;border:1px solid var(--line);border-radius:14px;padding:17px}.card b{display:block;font-size:17px;margin:5px 0}.pill{display:inline-block;border:1px solid #405a7a;border-radius:99px;padding:3px 9px;color:#c5d6ef;font-size:11px}.actions{display:flex;flex-wrap:wrap;gap:10px;margin:15px 0}.btn{display:inline-block;text-decoration:none;background:#24466e;color:white;border:1px solid #52749d;border-radius:9px;padding:9px 13px;font-weight:700}.btn.secondary{background:#17263d;border-color:var(--line)}.exercise{margin:20px 0;scroll-margin-top:14px}.meta{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.callout{border-left:3px solid var(--cyan);background:#10253a;padding:12px 15px;border-radius:0 10px 10px 0;margin:15px 0}.steps{counter-reset:step;list-style:none;padding:0}.steps li{counter-increment:step;padding:9px 0 9px 42px;position:relative;border-bottom:1px solid #263a55}.steps li:before{content:counter(step);position:absolute;left:0;top:8px;width:28px;height:28px;border-radius:9px;background:#203653;color:var(--blue);display:grid;place-items:center;font-weight:800}.code{background:#07101d;border:1px solid #304663;border-radius:12px;padding:15px;overflow:auto;color:#c9dcf5;font:13px/1.65 ui-monospace,Consolas,monospace}.check{display:flex;gap:9px;align-items:flex-start;margin:9px 0;color:#c6d3e6}.check input{margin-top:6px;accent-color:#70a7ff}.progress{height:8px;background:#26344b;border-radius:99px;overflow:hidden}.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#5793ff,#5ee0cb)}.footer{margin-top:35px;color:#7185a3;font-size:12px}
+@media(max-width:850px){.cards{grid-template-columns:1fr}.wrap{padding:18px 13px 60px}}
+</style></head>
+<body><main class="wrap">
+<a class="back" href="index.html">← Torna alla ML Academy</a>
+<header class="hero"><div class="eyebrow">Pratica ufficiale · RWTH Aachen</div><h1>Exercises & Python Labs</h1><p>Tre esercitazioni, tenute separate come nel materiale del corso. Ogni blocco raccoglie la scheda originale del professore, le slide ufficiali delle soluzioni e uno spazio di lavoro per svolgere e verificare l'esercizio.</p><p class="muted">Regola di studio: prova prima la scheda senza guardare le soluzioni. Le note e gli esempi di questa pagina sono supporto allo studio; per consegne, notazione e risultati richiesti fa fede il PDF originale.</p>
+<div class="actions"><a class="btn" href="#ex1">Exercise 1 · Python</a><a class="btn" href="#ex2">Exercise 2 · Least Squares</a><a class="btn" href="#ex3">Exercise 3 · SVMs</a></div>
+</header>
+<section class="cards">
+<div class="card"><span class="pill">01 · Python foundations</span><b>Python Tutorial</b><p class="muted">Primo contatto con l'ambiente Python e il lavoro pratico sui dati.</p><a href="#ex1">Vai all'esercitazione ↓</a></div>
+<div class="card"><span class="pill">02 · Regression</span><b>Least Squares</b><p class="muted">Esercizi sul problema dei minimi quadrati e sulla regressione lineare.</p><a href="#ex2">Vai all'esercitazione ↓</a></div>
+<div class="card"><span class="pill">03 · Classification</span><b>Support Vector Machines</b><p class="muted">Esercizi dedicati alle SVM.</p><a href="#ex3">Vai all'esercitazione ↓</a></div>
+</section>
+<section class="panel"><div class="eyebrow">Tracker personale</div><h2>Avanzamento esercitazioni</h2><div class="progress"><span id="bar"></span></div><p class="muted" id="status">0 / 3 esercitazioni completate · stato salvato in questo browser.</p></section>
+
+<section class="exercise" id="ex1"><div class="eyebrow">Exercise 01 · Python Tutorial</div><h2>Python Tutorial</h2><div class="meta"><span class="pill">9 novembre 2026</span><span class="pill">Scheda + solution slides</span><span class="pill">Fondamenti pratici</span></div>
+<p>Questa è la prima esercitazione ufficiale caricata: usala per familiarizzare con il flusso di lavoro Python richiesto durante le esercitazioni del corso.</p>
+<div class="actions"><a class="btn" href="materials/Exercise-1-Python-Tutorial-Pr-EM-9-11-2026-1630-1800h__Sheet.pdf" target="_blank" rel="noopener">Apri scheda originale (PDF) ↗</a><a class="btn secondary" href="materials/Exercise-1-Python-Tutorial-Pr-EM-9-11-2026-1630-1800h__Solution%20Slides.pdf" target="_blank" rel="noopener">Apri soluzioni ufficiali (PDF) ↗</a></div>
+<div class="callout"><b>Metodo consigliato.</b> Apri la scheda e completa ogni punto nel tuo ambiente Python. Non usare le solution slides finché non hai prodotto una tua soluzione e verificato l'output.</div>
+<h3>Workspace Python</h3><p class="muted">Template neutro per iniziare un file o notebook. Aggiungi le celle richieste dalla scheda ufficiale: non sostituisce né anticipa le consegne del PDF.</p>
+<pre class="code"># Exercise 1 — Python Tutorial
+# Completa qui i punti della scheda ufficiale.
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+# 1) Inserisci qui il codice richiesto dalla consegna.
+
+# 2) Controlla forma, tipo e contenuto dei dati:
+# print(type(...))
+# print(np.shape(...))
+
+# 3) Visualizza i risultati quando richiesto:
+# plt.figure()
+# plt.plot(...)
+# plt.show()</pre>
+<h3>Checklist di completamento</h3>
+<label class="check"><input type="checkbox" data-ex="1"> Ho letto tutta la scheda originale.</label><label class="check"><input type="checkbox" data-ex="1"> Ho svolto i punti senza copiare le soluzioni.</label><label class="check"><input type="checkbox" data-ex="1"> Ho eseguito il codice e controllato gli output.</label><label class="check"><input type="checkbox" data-ex="1"> Ho confrontato il mio lavoro con le solution slides e annotato gli errori.</label>
+</section>
+
+<section class="exercise" id="ex2"><div class="eyebrow">Exercise 02 · Least Squares</div><h2>Least Squares / Linear Regression</h2><div class="meta"><span class="pill">23 novembre 2026</span><span class="pill">Scheda + solution slides</span><span class="pill">Regressione lineare</span></div>
+<p>Seconda esercitazione ufficiale, dedicata ai minimi quadrati e alla regressione lineare. Collega il lavoro pratico alla teoria del capitolo 7 della piattaforma.</p>
+<div class="actions"><a class="btn" href="materials/Exercise-2-Least-Square-Linear-ion-23-11-2026-1630-1800h__Sheet.pdf" target="_blank" rel="noopener">Apri scheda originale (PDF) ↗</a><a class="btn secondary" href="materials/Exercise-2-Least-Square-Linear-ion-23-11-2026-1630-1800h__Solution%20Slides.pdf" target="_blank" rel="noopener">Apri soluzioni ufficiali (PDF) ↗</a><a class="btn secondary" href="chapter-07.html">Ripassa Chapter 7 ↗</a></div>
+<h3>Richiamo matematico</h3><p>Nel modello lineare, con matrice di design \(X\), parametri \(w\) e target \(t\), si minimizza la somma dei residui quadratici:</p>
+<div class="code">min_w ||Xw - t||²₂</div><p>Quando la matrice è a rango pieno, le equazioni normali danno \(X^T Xw=X^Tt\). In pratica numerica, per calcolare la soluzione è generalmente preferibile usare metodi basati su QR/SVD o le routine di least squares, anziché invertire esplicitamente \(X^TX\).</p>
+<h3>Workspace Python</h3>
+<pre class="code"># Exercise 2 — Least Squares
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Sostituisci X e y con i dati indicati nella scheda.
+# X = ...
+# y = ...
+
+# Soluzione numerica least-squares:
+# w, residuals, rank, singular_values = np.linalg.lstsq(
+#     X, y, rcond=None
+# )
+
+# y_hat = X @ w
+# residual = y - y_hat</pre>
+<h3>Checklist di completamento</h3>
+<label class="check"><input type="checkbox" data-ex="2"> Ho identificato variabili, modello e quantità da stimare.</label><label class="check"><input type="checkbox" data-ex="2"> Ho implementato e verificato la soluzione numerica.</label><label class="check"><input type="checkbox" data-ex="2"> Ho interpretato residui e risultato, non solo ottenuto i numeri.</label><label class="check"><input type="checkbox" data-ex="2"> Ho confrontato il procedimento con le solution slides.</label>
+</section>
+
+<section class="exercise" id="ex3"><div class="eyebrow">Exercise 03 · Support Vector Machines</div><h2>Support Vector Machines</h2><div class="meta"><span class="pill">15 dicembre 2026</span><span class="pill">Scheda + solution slides</span><span class="pill">Classificazione</span></div>
+<p>Terza esercitazione ufficiale, dedicata alle Support Vector Machines. Per la parte teorica usa in parallelo i capitoli 9 e 10, che trattano geometria del margine, formulazioni primal/dual, soft margin e kernel.</p>
+<div class="actions"><a class="btn" href="materials/Exercise-3-SVMs-15-12-2026-1030-1200h__Sheet.pdf" target="_blank" rel="noopener">Apri scheda originale (PDF) ↗</a><a class="btn secondary" href="materials/Exercise-3-SVMs-15-12-2026-1030-1200h__Solution Slides.pdf" target="_blank" rel="noopener">Apri soluzioni ufficiali (PDF) ↗</a><a class="btn secondary" href="chapter-09.html">Ripassa SVM I ↗</a><a class="btn secondary" href="chapter-10.html">Ripassa SVM II ↗</a></div>
+<h3>Richiamo del modello</h3><p>Per una SVM lineare, la funzione decisionale è \(f(x)=w^Tx+b\). La classificazione usa il segno di \(f(x)\); il margine geometrico dipende dalla norma di \(w\). Nel caso soft-margin si introducono variabili slack e il parametro \(C\) controlla il compromesso tra margine ampio e penalità per le violazioni.</p>
+<h3>Workspace Python</h3>
+<pre class="code"># Exercise 3 — Support Vector Machines
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.svm import SVC
+
+# Inserisci qui i dati e le specifiche della scheda.
+# X = ...
+# y = ...
+
+# Esempio di punto di partenza: SVM lineare.
+# clf = SVC(kernel="linear", C=1.0)
+# clf.fit(X, y)
+# predictions = clf.predict(X)
+# print("Support vectors:", clf.support_vectors_)</pre>
+<h3>Checklist di completamento</h3>
+<label class="check"><input type="checkbox" data-ex="3"> Ho letto la consegna e identificato formulazione e parametri.</label><label class="check"><input type="checkbox" data-ex="3"> Ho svolto i punti e verificato classificazioni/support vectors quando richiesto.</label><label class="check"><input type="checkbox" data-ex="3"> So spiegare il ruolo di margine, slack e parametro C.</label><label class="check"><input type="checkbox" data-ex="3"> Ho confrontato la mia soluzione con le solution slides.</label>
+</section>
+<p class="footer">Fonti: schede e solution slides ufficiali presenti nella cartella materials del repository. I richiami teorici e i template Python sono materiale di supporto; le consegne originali restano quelle del professore.</p>
+</main></div>
+<script>
+const boxes=[...document.querySelectorAll('input[data-ex]')];
+function update(){const done=[1,2,3].filter(n=>boxes.filter(b=>b.dataset.ex===String(n)).every(b=>b.checked)).length;document.getElementById('bar').style.width=(done/3*100)+'%';document.getElementById('status').textContent=done+' / 3 esercitazioni completate · stato salvato in questo browser.';localStorage.setItem('ml-exercises-progress',JSON.stringify(boxes.map(b=>b.checked)));}
+try{const saved=JSON.parse(localStorage.getItem('ml-exercises-progress')||'[]');boxes.forEach((b,i)=>b.checked=!!saved[i]);}catch(e){}boxes.forEach(b=>b.addEventListener('change',update));update();
+</script></body></html>
