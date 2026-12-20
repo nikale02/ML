@@ -7,7 +7,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 <style>
 :root{--bg:#08111f;--panel:#111e31;--line:#2b405e;--txt:#edf4ff;--muted:#a9bad2;--blue:#8db8ff;--cyan:#6de0d0;--gold:#f2cb78;--green:#8ce0ad;--red:#ff9c9c}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.8 system-ui,sans-serif}.wrap{max-width:1120px;margin:auto;padding:24px 20px 90px}.hero,.card{background:var(--panel);border:1px solid var(--line);border-radius:16px}.hero{padding:30px;background:linear-gradient(130deg,#172e4d,#101b2c)}.card{padding:24px;margin:18px 0}.tag{color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}h1{font-size:clamp(30px,5vw,48px);line-height:1.13;margin:8px 0}h2{font-size:27px;color:var(--blue);margin:8px 0 14px}h3{font-size:20px;color:var(--cyan);margin:20px 0 8px}p,li{color:#d7e2f2}a{color:var(--cyan)}.muted{color:var(--muted)}.math{overflow-x:auto;background:#0a1525;border:1px solid #304766;border-radius:12px;padding:15px;margin:14px 0;text-align:center}.note,.warn,.example{padding:14px 17px;border-radius:10px;margin:14px 0;background:#172b43;border-left:4px solid var(--blue)}.warn{border-color:var(--gold)}.example{border-color:var(--green)}.toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}.toc a{display:block;padding:9px 12px;border:1px solid var(--line);border-radius:9px;text-decoration:none}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.mini{background:#0d192a;border:1px solid var(--line);padding:15px;border-radius:12px}.mini strong{color:var(--gold)}table{width:100%;border-collapse:collapse;margin:12px 0}td,th{border:1px solid var(--line);padding:9px;text-align:left}th{color:var(--cyan);background:#14263d}button{background:#24466d;color:white;border:1px solid #5277a3;padding:9px 14px;border-radius:8px;cursor:pointer;font:inherit}input[type=range]{width:100%;accent-color:#8db8ff}.answer{display:none;background:#0b1727;padding:12px;border-radius:8px;margin-top:8px}.quiz label{display:block;padding:8px;margin:6px 0;background:#0c192a;border-radius:8px;cursor:pointer}.result{font-weight:700;margin-top:10px}.foot{color:var(--muted);font-size:13px;border-top:1px solid var(--line);margin-top:30px;padding-top:16px}canvas{width:100%;max-width:720px;height:300px;background:#0a1525;border-radius:10px;border:1px solid var(--line)}@media(max-width:600px){.wrap{padding:14px}.card{padding:17px}.hero{padding:22px}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.8 system-ui,sans-serif}.wrap{max-width:1120px;margin:auto;padding:24px 20px 90px}.hero,.card{background:var(--panel);border:1px solid var(--line);border-radius:16px}.hero{padding:30px;background:linear-gradient(130deg,#172e4d,#101b2c)}.card{padding:24px;margin:18px 0}.tag{color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}h1{font-size:clamp(30px,5vw,48px);line-height:1.13;margin:8px 0}h2{font-size:27px;color:var(--blue);margin:8px 0 14px}h3{font-size:20px;color:var(--cyan);margin:20px 0 8px}p,li{color:#d7e2f2}a{color:var(--cyan)}.muted{color:var(--muted)}.math{overflow-x:auto;background:#0a1525;border:1px solid #304766;border-radius:12px;padding:15px;margin:14px 0;text-align:center}.note,.warn,.example{padding:14px 17px;border-radius:10px;margin:14px 0;background:#172b43;border-left:4px solid var(--blue)}.warn{border-color:var(--gold)}.example{border-color:var(--green)}.toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}.toc a{display:block;padding:9px 12px;border:1px solid var(--line);border-radius:9px;text-decoration:none}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.mini{background:#0d192a;border:1px solid var(--line);padding:15px;border-radius:12px}.mini strong{color:var(--gold)}table{width:100%;border-collapse:collapse;margin:12px 0}td,th{border:1px solid var(--line);padding:9px;text-align:left}th{color:var(--cyan);background:#14263d}button{background:#24466d;color:white;border:1px solid #5277a3;padding:9px 14px;border-radius:8px;cursor:pointer;font:inherit}input[type=range]{width:100%;accent-color:#8db8ff}.answer{display:none;background:#0b1727;padding:12px;border-radius:8px;margin-top:8px}.quiz label{display:block;padding:8px;margin:6px 0;background:#0c192a;border-radius:8px;cursor:pointer}.result{font-weight:700;margin-top:10px}.foot{color:var(--muted);font-size:13px;border-top:1px solid var(--line);margin-top:30px;padding-top:16px}canvas{display:block;width:100%;max-width:1000px;height:auto;aspect-ratio:1000/520;background:#0a1525;border-radius:12px;border:1px solid var(--line);image-rendering:auto}@media(max-width:600px){.wrap{padding:14px}.card{padding:17px}.hero{padding:22px}}
 </style>
 </head>
 <body><main class="wrap">
@@ -36,7 +36,7 @@
 
 <h3>Grafico: come funziona una frontiera lineare</h3>
 <p>Nel grafico seguente ogni punto è un esempio. La retta è la frontiera g(x)=0; i due colori indicano i lati in cui il classificatore assegna classi diverse. Cambia il bias per spostare la frontiera senza cambiarne l'orientamento.</p>
-<div class="mini"><label>Bias w₀: <strong id="biasval">−1.00</strong></label><input id="biasrange" type="range" min="-3" max="3" step=".1" value="-1"><canvas id="boundaryplot" width="720" height="340"></canvas><p class="muted">Esempio illustrativo: g(x)=x₁−0,65x₂+w₀. La linea tratteggiata rappresenta g(x)=0.</p></div>
+<div class="mini"><label>Bias w₀: <strong id="biasval">−1.00</strong></label><input id="biasrange" type="range" min="-3" max="3" step=".1" value="-1"><canvas id="boundaryplot" width="1000" height="520"></canvas><p class="muted">Esempio illustrativo: g(x)=x₁−0,65x₂+w₀. La linea tratteggiata rappresenta g(x)=0.</p></div>
 <h3>Notazione estesa</h3><p>Per incorporare il bias nel prodotto scalare definiamo:</p><div class="math">\[\tilde x=\begin{bmatrix}1\\x\end{bmatrix},\qquad \tilde w=\begin{bmatrix}w_0\\w\end{bmatrix},\qquad g(x)=\tilde w^T\tilde x\]</div>
 <h3>Estensione a K classi</h3><p>Usiamo una funzione lineare per ogni classe:</p><div class="math">\[g_k(x)=w_k^Tx+w_{k0},\qquad \hat C(x)=\arg\max_k g_k(x)\]</div>
 <p>La frontiera tra le classi i e j è data da g<sub>i</sub>(x)=g<sub>j</sub>(x), cioè:</p><div class="math">\[(w_i-w_j)^Tx+(w_{i0}-w_{j0})=0\]</div>
@@ -78,7 +78,7 @@
 
 <h3>Grafico: una base polinomiale curva la frontiera</h3>
 <p>Confronta la funzione lineare g(x)=x con una funzione polinomiale g(x)=x³−x. La seconda può attraversare lo zero più volte: nello spazio originale produce più intervalli decisionali, pur restando lineare nei coefficienti della base.</p>
-<div class="mini"><canvas id="basisplot" width="720" height="320"></canvas><p class="muted">La curva blu è lineare; quella verde è cubica. Le intersezioni con l'asse orizzontale sono le decision boundaries in una dimensione.</p></div>
+<div class="mini"><canvas id="basisplot" width="1000" height="460"></canvas><p class="muted">La curva blu è lineare; quella verde è cubica. Le intersezioni con l'asse orizzontale sono le decision boundaries in una dimensione.</p></div>
 <h3>Interpretazione geometrica</h3><p>La trasformazione φ(x) può portare i dati in uno spazio di dimensione più alta, dove diventano separabili con un iperpiano. La linearità si riferisce allo spazio delle feature trasformate; tornando allo spazio originale, la frontiera può essere curva.</p>
 <div class="note"><strong>Idea fondamentale:</strong> non stiamo rendendo non lineare l'ottimizzazione rispetto ai pesi: stiamo costruendo feature non lineari e poi imparando una combinazione lineare di esse.</div>
 <h3>Vantaggi e limiti</h3><ul><li><strong>Vantaggi:</strong> affronta problemi non separabili linearmente; trasforma il problema in uno spazio dove un iperpiano può funzionare; mantiene un modello lineare nei parametri.</li><li><strong>Limiti:</strong> scegliere φ è una decisione progettuale e un iperparametro; lo spazio delle feature può diventare molto grande; la valutazione può essere costosa e aumenta il rischio di overfitting.</li></ul>
@@ -96,7 +96,7 @@
 
 <h3>Grafico: perché le funzioni di errore si comportano diversamente</h3>
 <p>Questo schema mostra una vista qualitativa della penalità al crescere dell'errore. La squared error cresce quadraticamente; la misclassification error è una penalità a soglia. La terza curva è una rappresentazione qualitativa di una penalità limitata associata a un output saturante: serve a visualizzare il compromesso, non a sostituire la formula esatta della loss.</p>
-<div class="mini"><canvas id="lossplot" width="720" height="320"></canvas><p class="muted">Asse x: ampiezza dell'errore. Asse y: penalità. Curva tratteggiata = errore di classificazione a soglia.</p></div>
+<div class="mini"><canvas id="lossplot" width="1000" height="460"></canvas><p class="muted">Asse x: ampiezza dell'errore. Asse y: penalità. Curva tratteggiata = errore di classificazione a soglia.</p></div>
 <table><thead><tr><th>Funzione</th><th>Punto di forza</th><th>Problema principale</th></tr></thead><tbody><tr><td>Misclassification error</td><td>Misura direttamente gli errori di classe</td><td>Non differenziabile e gradiente quasi sempre nullo</td></tr><tr><td>Squared error</td><td>Ottimizzazione semplice; soluzione chiusa nel caso lineare</td><td>Sensibile agli outlier; penalizza anche output “troppo corretti”</td></tr><tr><td>Squared error su tanh</td><td>Output limitato; influenza degli estremi ridotta</td><td>Gradiente molto piccolo in saturazione</td></tr></tbody></table>
 <div class="warn"><strong>Messaggio delle slide:</strong> non esiste una loss perfetta in ogni senso. Una loss deve essere valutata sia per ciò che misura sia per il segnale di ottimizzazione che produce.</div>
 </section>
@@ -126,10 +126,69 @@ function toggle(id){const e=document.getElementById(id);e.style.display=e.style.
 function draw(){const a=+document.getElementById('arange').value;const sig=1/(1+Math.exp(-a)),t=Math.tanh(a),d=1-t*t;document.getElementById('aval').textContent=a.toFixed(2);document.getElementById('sigval').textContent=sig.toFixed(3);document.getElementById('tanhval').textContent=t.toFixed(3);document.getElementById('derval').textContent=d.toFixed(3);const c=document.getElementById('actplot'),ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);ctx.strokeStyle='#39516e';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(35,h/2);ctx.lineTo(w-15,h/2);ctx.moveTo(w/2,15);ctx.lineTo(w/2,h-20);ctx.stroke();function plot(fn,scale){ctx.beginPath();for(let i=0;i<=300;i++){let x=-5+i/30,y=fn(x),px=35+(x+5)/10*(w-55),py=h/2-y*scale;if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py)}ctx.stroke()}ctx.lineWidth=3;ctx.strokeStyle='#8db8ff';plot(x=>1/(1+Math.exp(-x))-.5,230);ctx.strokeStyle='#6de0d0';plot(x=>Math.tanh(x),115);ctx.strokeStyle='#f2cb78';plot(x=>1-Math.tanh(x)**2,115);ctx.fillStyle='#a9bad2';ctx.font='14px system-ui';ctx.fillText('sigmoid(a) − 0.5',45,25);ctx.fillText('tanh(a)',45,45);ctx.fillText('tanh′(a)',45,65)}
 document.getElementById('arange').addEventListener('input',draw);draw();
 function axes(ctx,w,h,xlabel,ylabel){ctx.strokeStyle='#526985';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(45,h-35);ctx.lineTo(w-18,h-35);ctx.moveTo(45,18);ctx.lineTo(45,h-35);ctx.stroke();ctx.fillStyle='#a9bad2';ctx.font='13px system-ui';ctx.fillText(xlabel,w-110,h-10);ctx.fillText(ylabel,8,17)}
-function boundaryDraw(){const cv=document.getElementById('boundaryplot');if(!cv)return;const ctx=cv.getContext('2d'),w=cv.width,h=cv.height,b=+document.getElementById('biasrange').value;document.getElementById('biasval').textContent=b.toFixed(1);ctx.clearRect(0,0,w,h);const L=50,R=w-20,T=20,B=h-40,px=x=>L+(x+3)/6*(R-L),py=y=>B-(y+2.5)/5*(B-T);ctx.fillStyle='#0a1525';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#263c58';for(let i=-3;i<=3;i++){ctx.beginPath();ctx.moveTo(px(i),T);ctx.lineTo(px(i),B);ctx.stroke()}for(let j=-2;j<=2;j++){ctx.beginPath();ctx.moveTo(L,py(j));ctx.lineTo(R,py(j));ctx.stroke()}ctx.fillStyle='#8db8ff';const pts=[[-2,-1.7],[-1.5,-.4],[-1,-1.2],[-.7,.3],[.4,1.4],[1,1.8],[1.5,.1],[2,1.1],[2,-.8],[.8,-1.5]];for(const [x,y] of pts){ctx.beginPath();ctx.arc(px(x),py(y),6,0,Math.PI*2);ctx.fill()}ctx.fillStyle='#f2cb78';const pts2=[[-2,1.5],[-1.3,1.8],[-.4,1.2],[.2,.3],[1,-.3],[1.5,-1.2],[2,-1.8],[-.2,-1.6]];for(const [x,y] of pts2){ctx.beginPath();ctx.arc(px(x),py(y),6,0,Math.PI*2);ctx.fill()}ctx.strokeStyle='#6de0d0';ctx.lineWidth=3;ctx.setLineDash([8,5]);ctx.beginPath();for(let x=-3;x<=3.01;x+=.05){let y=(x+b)/.65;if(x===-3)ctx.moveTo(px(x),py(y));else ctx.lineTo(px(x),py(y))}ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#a9bad2';ctx.font='13px system-ui';ctx.fillText('x₁',R-10,B+25);ctx.fillText('x₂',10,T+10);ctx.fillStyle='#8db8ff';ctx.fillText('Classe positiva',65,18);ctx.fillStyle='#f2cb78';ctx.fillText('Classe negativa',205,18)}
-function basisDraw(){const cv=document.getElementById('basisplot');if(!cv)return;const ctx=cv.getContext('2d'),w=cv.width,h=cv.height,L=45,R=w-20,T=20,B=h-35,px=x=>L+(x+2)/4*(R-L),py=y=>B-(y+2.2)/4.4*(B-T);ctx.clearRect(0,0,w,h);ctx.strokeStyle='#526985';ctx.beginPath();ctx.moveTo(L,py(0));ctx.lineTo(R,py(0));ctx.moveTo(px(0),T);ctx.lineTo(px(0),B);ctx.stroke();function curve(fn,col){ctx.strokeStyle=col;ctx.lineWidth=3;ctx.beginPath();for(let i=0;i<=300;i++){let x=-2+i*4/300,y=fn(x),X=px(x),Y=py(Math.max(-2.2,Math.min(2.2,y)));if(i===0)ctx.moveTo(X,Y);else ctx.lineTo(X,Y)}ctx.stroke()}curve(x=>x,'#8db8ff');curve(x=>x*x*x-x,'#6de0d0');ctx.fillStyle='#a9bad2';ctx.font='13px system-ui';ctx.fillText('g(x)=x',60,25);ctx.fillText('g(x)=x³−x',150,25);ctx.fillText('x',R-10,B+23)}
-function lossDraw(){const cv=document.getElementById('lossplot');if(!cv)return;const ctx=cv.getContext('2d'),w=cv.width,h=cv.height,L=48,R=w-20,T=20,B=h-40,px=x=>L+x/4*(R-L),py=y=>B-y/8*(B-T);ctx.clearRect(0,0,w,h);ctx.strokeStyle='#526985';ctx.beginPath();ctx.moveTo(L,B);ctx.lineTo(R,B);ctx.moveTo(L,T);ctx.lineTo(L,B);ctx.stroke();function curve(fn,col,dash=[]){ctx.strokeStyle=col;ctx.lineWidth=3;ctx.setLineDash(dash);ctx.beginPath();for(let i=0;i<=250;i++){let x=i*4/250,y=fn(x),X=px(x),Y=py(Math.min(8,y));if(i===0)ctx.moveTo(X,Y);else ctx.lineTo(X,Y)}ctx.stroke();ctx.setLineDash([])}curve(x=>x*x,'#8db8ff');curve(x=>Math.min(1,x>0.8?1:0),'#f2cb78',[7,5]);curve(x=>2*(1-Math.exp(-x)),'#6de0d0');ctx.fillStyle='#a9bad2';ctx.font='13px system-ui';ctx.fillText('Squared error',60,20);ctx.fillText('0/1 (soglia)',190,20);ctx.fillText('Penalità limitata (schematica)',320,20);ctx.fillText('errore',R-45,B+25)}
-document.getElementById('biasrange').addEventListener('input',boundaryDraw);boundaryDraw();basisDraw();lossDraw();
+function boundaryDraw(){
+ const cv=document.getElementById('boundaryplot');if(!cv)return;
+ const ctx=cv.getContext('2d'),w=cv.width,h=cv.height,b=+document.getElementById('biasrange').value;
+ document.getElementById('biasval').textContent=b.toFixed(1);
+ const L=82,R=w-34,T=48,B=h-68,xmin=-3,xmax=3,ymin=-2.5,ymax=2.5;
+ const px=x=>L+(x-xmin)/(xmax-xmin)*(R-L),py=y=>B-(y-ymin)/(ymax-ymin)*(B-T);
+ ctx.clearRect(0,0,w,h);ctx.fillStyle='#0a1525';ctx.fillRect(0,0,w,h);
+ // Fill the two decision half-planes, clipped to the plotting rectangle.
+ const xCrossTop=.65*ymax-b,xCrossBottom=.65*ymin-b;
+ const lineAt=x=>x/0.65+b/0.65;
+ ctx.fillStyle='rgba(141,184,255,.10)';ctx.fillRect(L,T,R-L,B-T);
+ ctx.fillStyle='rgba(242,203,120,.09)';
+ ctx.beginPath();ctx.moveTo(px(xmin),py(ymin));ctx.lineTo(px(xmax),py(ymin));ctx.lineTo(px(xmax),py(Math.max(ymin,Math.min(ymax,lineAt(xmax)))));ctx.lineTo(px(xmin),py(Math.max(ymin,Math.min(ymax,lineAt(xmin)))));ctx.closePath();ctx.fill();
+ ctx.strokeStyle='#263c58';ctx.lineWidth=1;
+ for(let x=-3;x<=3;x+=.5){ctx.beginPath();ctx.moveTo(px(x),T);ctx.lineTo(px(x),B);ctx.stroke()}
+ for(let y=-2.5;y<=2.5;y+=.5){ctx.beginPath();ctx.moveTo(L,py(y));ctx.lineTo(R,py(y));ctx.stroke()}
+ // Coordinate axes
+ ctx.strokeStyle='#8fa5c2';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px(0),T);ctx.lineTo(px(0),B);ctx.moveTo(L,py(0));ctx.lineTo(R,py(0));ctx.stroke();
+ // Correctly clipped decision boundary: x1 - 0.65*x2 + b = 0.
+ let p1,p2;
+ if(Math.abs(xCrossTop-xmin)<1e-8||Math.abs(xCrossTop-xmax)<1e-8|| (xCrossTop>=xmin&&xCrossTop<=xmax)){p1=[xCrossTop,ymax];}
+ else {p1=[xmin,lineAt(xmin)];}
+ if(xCrossBottom>=xmin&&xCrossBottom<=xmax){p2=[xCrossBottom,ymin];}
+ else {p2=[xmax,lineAt(xmax)];}
+ ctx.strokeStyle='#6de0d0';ctx.lineWidth=4;ctx.setLineDash([12,8]);ctx.beginPath();ctx.moveTo(px(p1[0]),py(p1[1]));ctx.lineTo(px(p2[0]),py(p2[1]));ctx.stroke();ctx.setLineDash([]);
+ // Points are selected and labelled by the sign of g(x).
+ const positive=[[-2,1.8],[-1.3,1.1],[-.7,2.0],[.2,1.5],[1.2,2.1],[2.2,1.3],[-2.2,.2],[-.4,.4]];
+ const negative=[[-2,-1.7],[-1.2,-.8],[-.2,-1.8],[.8,-1.2],[1.7,-.5],[2.3,-1.9],[-1.8,-2.2],[.1,-.4]];
+ function points(arr,col){ctx.fillStyle=col;ctx.strokeStyle='#07111e';ctx.lineWidth=2;for(const [x,y] of arr){ctx.beginPath();ctx.arc(px(x),py(y),8,0,Math.PI*2);ctx.fill();ctx.stroke()}}
+ points(positive,'#8db8ff');points(negative,'#f2cb78');
+ ctx.fillStyle='#dce8f8';ctx.font='17px system-ui';ctx.fillText('g(x) > 0  ·  Classe positiva',L+12,27);ctx.fillStyle='#f2cb78';ctx.fillText('g(x) < 0  ·  Classe negativa',L+330,27);
+ ctx.fillStyle='#a9bad2';ctx.font='14px system-ui';
+ for(let x=-3;x<=3;x++){ctx.fillText(x.toFixed(0),px(x)-5,B+24)}
+ for(let y=-2;y<=2;y++){ctx.fillText(y.toFixed(0),L-28,py(y)+5)}
+ ctx.fillText('x₁',R-8,B+48);ctx.fillText('x₂',L-35,T-12);
+ ctx.fillStyle='#6de0d0';ctx.font='16px system-ui';ctx.fillText('x₁ − 0,65 x₂ + '+b.toFixed(1)+' = 0',R-285,T+25);
+}
+function basisDraw(){
+ const cv=document.getElementById('basisplot');if(!cv)return;const ctx=cv.getContext('2d'),w=cv.width,h=cv.height;
+ const L=75,R=w-35,T=48,B=h-65,xmin=-2,xmax=2,ymin=-2.2,ymax=2.2;
+ const px=x=>L+(x-xmin)/(xmax-xmin)*(R-L),py=y=>B-(y-ymin)/(ymax-ymin)*(B-T);
+ ctx.clearRect(0,0,w,h);ctx.fillStyle='#0a1525';ctx.fillRect(0,0,w,h);
+ ctx.strokeStyle='#293f5d';ctx.lineWidth=1;
+ for(let x=-2;x<=2;x+=.25){ctx.beginPath();ctx.moveTo(px(x),T);ctx.lineTo(px(x),B);ctx.stroke()}
+ for(let y=-2;y<=2;y+=.25){ctx.beginPath();ctx.moveTo(L,py(y));ctx.lineTo(R,py(y));ctx.stroke()}
+ ctx.strokeStyle='#a9bad2';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(L,py(0));ctx.lineTo(R,py(0));ctx.moveTo(px(0),T);ctx.lineTo(px(0),B);ctx.stroke();
+ function curve(fn,col,label){ctx.strokeStyle=col;ctx.lineWidth=4;ctx.beginPath();for(let i=0;i<=600;i++){const x=xmin+(xmax-xmin)*i/600,y=fn(x),X=px(x),Y=py(Math.max(ymin,Math.min(ymax,y)));if(i===0)ctx.moveTo(X,Y);else ctx.lineTo(X,Y)}ctx.stroke();ctx.fillStyle=col;ctx.font='17px system-ui';ctx.fillText(label,label.includes('cubica')?L+230:L+12,T-15)}
+ curve(x=>x,'#8db8ff','Lineare: g(x)=x');curve(x=>x*x*x-x,'#6de0d0','Polinomiale cubica: g(x)=x³−x');
+ for(const x of [-1,0,1]){ctx.fillStyle='#f2cb78';ctx.beginPath();ctx.arc(px(x),py(0),7,0,Math.PI*2);ctx.fill();ctx.fillStyle='#dce8f8';ctx.font='14px system-ui';ctx.fillText(x.toString(),px(x)-4,B+23)}
+ ctx.fillStyle='#a9bad2';ctx.font='14px system-ui';ctx.fillText('x',R-5,B+48);ctx.fillText('g(x)',L-48,T+8);
+}
+function lossDraw(){
+ const cv=document.getElementById('lossplot');if(!cv)return;const ctx=cv.getContext('2d'),w=cv.width,h=cv.height;
+ const L=78,R=w-35,T=48,B=h-65,xmin=0,xmax=4,ymin=0,ymax=8;
+ const px=x=>L+(x-xmin)/(xmax-xmin)*(R-L),py=y=>B-(y-ymin)/(ymax-ymin)*(B-T);
+ ctx.clearRect(0,0,w,h);ctx.fillStyle='#0a1525';ctx.fillRect(0,0,w,h);
+ ctx.strokeStyle='#293f5d';ctx.lineWidth=1;for(let x=0;x<=4;x+=.25){ctx.beginPath();ctx.moveTo(px(x),T);ctx.lineTo(px(x),B);ctx.stroke()}for(let y=0;y<=8;y+=.5){ctx.beginPath();ctx.moveTo(L,py(y));ctx.lineTo(R,py(y));ctx.stroke()}
+ ctx.strokeStyle='#a9bad2';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(L,B);ctx.lineTo(R,B);ctx.moveTo(L,T);ctx.lineTo(L,B);ctx.stroke();
+ function curve(fn,col,dash=[],width=4){ctx.strokeStyle=col;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.beginPath();for(let i=0;i<=600;i++){const x=xmax*i/600,y=Math.min(ymax,fn(x));if(i===0)ctx.moveTo(px(x),py(y));else ctx.lineTo(px(x),py(y))}ctx.stroke();ctx.setLineDash([])}
+ curve(x=>x*x,'#8db8ff');curve(x=>x>=1?1:0,'#f2cb78',[10,7]);curve(x=>2*(1-Math.exp(-x)),'#6de0d0');
+ ctx.fillStyle='#8db8ff';ctx.font='17px system-ui';ctx.fillText('Squared error: e²',L+5,25);ctx.fillStyle='#f2cb78';ctx.fillText('Misclassification: soglia',L+230,25);ctx.fillStyle='#6de0d0';ctx.fillText('Penalità limitata (schematica)',L+520,25);
+ ctx.fillStyle='#a9bad2';ctx.font='14px system-ui';for(let x=0;x<=4;x++){ctx.fillText(x.toFixed(0),px(x)-4,B+24)}for(let y=0;y<=8;y+=2){ctx.fillText(y.toFixed(0),L-28,py(y)+5)}ctx.fillText('ampiezza errore',R-125,B+49);ctx.fillText('loss',L-50,T+8);
+}document.getElementById('biasrange').addEventListener('input',boundaryDraw);boundaryDraw();basisDraw();lossDraw();
 
 function grade(){const key={q1:'a',q2:'b',q3:'a',q4:'b',q5:'a'};let n=0;for(const [q,v] of Object.entries(key)){const s=document.querySelector('input[name="'+q+'"]:checked');if(s&&s.value===v)n++}document.getElementById('qresult').textContent='Risultato: '+n+'/5'+(n===5?' — ottimo!':n>=3?' — buon lavoro, rivedi gli errori.':' — ripassa le sezioni indicate e riprova.')}
 </script></body></html>
