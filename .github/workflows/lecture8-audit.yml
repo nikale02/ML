@@ -1,0 +1,16 @@
+name: Temporary Lecture 8 source audit
+on:
+  push:
+    paths:
+      - '.github/workflows/lecture8-audit.yml'
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract official Lecture 8 PDF text
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y poppler-utils
+          pdftotext -layout materials/Lecture-8-Logistic-Regression-16-11-2026-1630-1800h__ml26-part08-logistic-regression.pdf /tmp/lecture8.txt
+          cat /tmp/lecture8.txt
